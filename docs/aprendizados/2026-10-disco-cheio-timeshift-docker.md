@@ -27,9 +27,13 @@ simplesmente não excluiu nada.
 1. Filtros do Timeshift: `/var/lib/containerd/**` (sem espaço!).
 2. Local dos snapshots mudado para a partição da `/home` (que tinha 264 GB livres).
 3. Snapshot novo criado antes de apagar os antigos; depois, os 5 antigos apagados.
-4. `sudo docker builder prune --filter until=96h`. Esse filtro só guarda o cache usado nas últimas 96 horas: se o último build for mais antigo, o próximo refaz a imagem inteira ([cuidado no guia](../guias/filosofia-da-imagem.md#onde-a-imagem-ocupa-espaço-no-seu-disco)).
+4. `sudo docker builder prune --filter until=96h`. Esse filtro só guarda o cache usado nas últimas 96 horas: se o último build for mais antigo, o próximo refaz a imagem inteira. Hoje o guia recomenda `--keep-storage` ([limpar](../guias/filosofia-da-imagem.md#limpar)).
 
 Resultado: de 8,4 GB para 58 GB livres na raiz.
+
+**Voltou em 2026-12:** dois meses depois, a raiz estava com 19,6 GB livres de novo.
+Desta vez a causa foi só o cache de build (50 GB), que o Docker não limita por
+padrão numa raiz pequena ([aprendizado](./2026-12-cache-de-build-enche-a-raiz.md)).
 
 ## O que mudou no dev-sandbox
 Documentação: [filosofia da imagem](../guias/filosofia-da-imagem.md#onde-a-imagem-ocupa-espaço-no-seu-disco).

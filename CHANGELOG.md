@@ -16,6 +16,10 @@ oficial.
 - **Puppeteer volta a abrir o Chromium da imagem:** o `/usr/bin/chromium` recebe `--no-sandbox` por
   `/etc/chromium.d`, porque a sandbox interna do Chromium não monta dentro do container
   ([aprendizado](docs/aprendizados/2026-11-puppeteer-sem-sandbox-do-chromium.md)). Precisa de rebuild.
+- **Disco:** o guia da imagem mostra como descobrir o que enche a raiz (`du -x`, `docker system df`) e como pôr
+  um teto no cache de build pelo `/etc/docker/daemon.json`. Sem teto, o Docker deixa o cache crescer até a raiz
+  ficar com 20% livre: num caso real, chegou a 50 GB
+  ([aprendizado](docs/aprendizados/2026-12-cache-de-build-enche-a-raiz.md)).
 - **Imagem:** Rust com cobertura e testes de mutação (`llvm-tools-preview`, `cargo llvm-cov`,
   `cargo mutants`), também no `nuvem/setup.sh`. Rust nightly opcional com
   `--build-arg WITH_RUST_NIGHTLY=1`. Ferramentas só suas vão em [`local/extra.sh`](local/README.md),

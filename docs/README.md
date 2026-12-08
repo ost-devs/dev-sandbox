@@ -10,7 +10,7 @@ script e do `Dockerfile` está em [`DOCUMENTACAO.md`](../DOCUMENTACAO.md).
 | [Segurança](./guias/seguranca.md) | Saber o que o container protege, o que não protege e onde estão as brechas |
 | [Backup e git](./guias/backup-e-git.md) | Desfazer besteira do agente e guardar as configs dos agentes sem vazar tokens |
 | [Portas e sessões paralelas](./guias/portas-e-sessoes-paralelas.md) | Ver o app no navegador, lidar com Tauri, rodar vários containers ou agentes |
-| [Filosofia da imagem](./guias/filosofia-da-imagem.md) | Entender o tamanho da imagem, adicionar linguagens, liberar disco |
+| [Filosofia da imagem](./guias/filosofia-da-imagem.md) | Entender o tamanho da imagem, adicionar linguagens, descobrir o que enche o disco e limitar o cache do Docker |
 | [Atualização](./guias/atualizacao.md) | Atualizar agentes, imagem e host, e voltar atrás se algo quebrar |
 | [Branches](./guias/branches.md) | Trabalhar com agentes numa branch `claude` só e saber quando abrir outra |
 | [Usar na nuvem](./guias/nuvem.md) | Ter o mesmo ambiente sem Docker, numa VM da Anthropic, abrindo pelo navegador ou pelo celular (claude.ai/code) |
