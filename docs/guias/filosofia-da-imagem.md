@@ -14,7 +14,9 @@ Para um ambiente de **agentes de IA**, alguns GB a mais de imagem custam menos
 do que essa fricção. A v0.2 já vem com: Python + `uv`, Node 22 + pnpm/yarn/TS,
 Rust + clippy/rustfmt + cobertura e testes de mutação, C/C++ (`clang`, `cmake`), Chromium headless, as
 bibliotecas do Tauri v2, e os utilitários que agentes usam sem pedir (`rsync`,
-`sqlite3`, `lsof`, `ip`, `dig`, `nc`, `tmux`, `bc`...). Fica na casa de 6 a 8 GB.
+`sqlite3`, `lsof`, `ip`, `dig`, `nc`, `tmux`, `bc`...). Ocupa cerca de 9 GB no
+disco: 9,1 GB medidos em 12/2026 (Debian 13, com o Rust nightly opcional), pelo
+`docker system df`.
 
 ### Linguagens que nem todo mundo usa
 

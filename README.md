@@ -34,7 +34,7 @@ não protege](docs/guias/seguranca.md) antes de confiar nele para código de ter
 | Navegador e desktop | Chromium headless (Puppeteer/Playwright), bibliotecas do Tauri v2 |
 | Utilitários | `git`, `rg`, `fd`, `jq`, `rsync`, `sqlite3`, `tmux`, `lsof`, `ip`, `dig`, `nc`... |
 
-É uma imagem grande (6–8 GB) de propósito: [por quê](docs/guias/filosofia-da-imagem.md).
+É uma imagem grande (cerca de 9 GB no disco) de propósito: [por quê](docs/guias/filosofia-da-imagem.md).
 
 ### Instalação
 
