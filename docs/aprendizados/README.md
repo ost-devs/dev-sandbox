@@ -57,3 +57,4 @@ Link para o commit/arquivo, ou "nada: só documentação".
 | 2026-11 | [Binário pronto não roda na imagem: a glibc é a do Debian](./2026-11-glibc-presa-na-versao-do-debian.md) |
 | 2026-11 | [O Puppeteer não abre o Chromium da imagem: "No usable sandbox"](./2026-11-puppeteer-sem-sandbox-do-chromium.md) |
 | 2026-12 | [Disco cheio de novo: o cache de build do Docker não tem teto](./2026-12-cache-de-build-enche-a-raiz.md) |
+| 2026-12 | [Uma falta proposital vira pedido de ferramenta](./2026-12-falta-proposital-vira-pedido.md) |

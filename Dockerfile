@@ -12,7 +12,7 @@ RUN apt-get update && apt-get install -y \
     curl wget git git-lfs ca-certificates gnupg openssh-client \
     build-essential pkg-config cmake clang \
     libssl-dev libsqlite3-dev libpq-dev zlib1g-dev \
-    jq unzip zip xz-utils tree ripgrep fd-find rsync file less patch bc \
+    jq unzip zip xz-utils tree ripgrep fd-find rsync file less patch bc time \
     procps lsof iproute2 bind9-dnsutils netcat-openbsd \
     sqlite3 tmux nano \
     python3 python3-pip python3-venv python-is-python3 \
@@ -67,7 +67,9 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
 
 # ── Linguagens extras (desligadas por padrão) ────────────────────
 # Ligue no build: sudo docker build --build-arg WITH_GO=1 --build-arg WITH_JAVA=1 -t dev-sandbox .
-# WITH_RUST_NIGHTLY=1: toolchain nightly (cargo +nightly ...), com llvm-tools.
+# WITH_RUST_NIGHTLY=1: toolchain nightly (cargo +nightly ...), com llvm-tools e
+# miri (cargo +nightly miri test). --allow-downgrade: se o nightly do dia vier
+# sem o miri, o rustup pega o mais recente que tenha.
 ARG WITH_GO=0
 ARG WITH_JAVA=0
 ARG WITH_RUST_NIGHTLY=0
@@ -79,7 +81,8 @@ RUN if [ "$WITH_GO" = "1" ]; then \
       apt-get update && apt-get install -y default-jdk-headless maven && rm -rf /var/lib/apt/lists/*; \
     fi \
     && if [ "$WITH_RUST_NIGHTLY" = "1" ]; then \
-      rustup toolchain install nightly --profile minimal --component llvm-tools-preview \
+      rustup toolchain install nightly --profile minimal --allow-downgrade \
+        --component llvm-tools-preview --component miri --component rust-src \
       && chmod -R a+w /usr/local/cargo /usr/local/rustup; \
     fi
 ENV PATH="${PATH}:/usr/local/go/bin"

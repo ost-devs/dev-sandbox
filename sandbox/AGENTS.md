@@ -8,6 +8,7 @@
   2. Say so in your final message: `Missing in sandbox: <tool> — <what it would have saved>`.
   3. Append one line to `~/.dev-sandbox/feedback.md`: `- YYYY-MM-DD | <tool> | <project> | <why>`.
   Skip one-off curiosities.
+* No git credentials here (by design): commit, don't push; the user pushes from the host. Not a missing tool.
 
 # Network and browser
 * Outbound internet works.
