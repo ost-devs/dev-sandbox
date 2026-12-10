@@ -26,7 +26,8 @@ Go e Java ficam desligados e ligam no build, sem editar o arquivo:
 sudo docker build --build-arg WITH_GO=1 --build-arg WITH_JAVA=1 -t dev-sandbox .
 ```
 
-O Rust nightly segue o mesmo caminho: `--build-arg WITH_RUST_NIGHTLY=1` (com `llvm-tools` e `miri`).
+O Rust nightly segue o mesmo caminho: `--build-arg WITH_RUST_NIGHTLY=1` (com `llvm-tools`, `miri` e `rust-src`).
+Na nuvem, o mesmo nome: `curl ... | WITH_RUST_NIGHTLY=1 bash` ([guia](nuvem.md#1-setup-script)).
 
 Para outra linguagem (PHP, Ruby, .NET...), siga o mesmo padrão: um `ARG WITH_X=0`
 e um `RUN if [ "$WITH_X" = "1" ]; then ...; fi`. Se for útil para mais gente,
