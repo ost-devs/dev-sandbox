@@ -350,6 +350,10 @@ cima **somente leitura**. Motivo em [segurança](docs/guias/seguranca.md#a-ponte
 > Exceção conhecida: `~/.claude.json` (estado do Claude Code, fora da pasta
 > `.claude`) cai no cache genérico, separado do arquivo do host. Ver
 > [sessões e persistência](docs/claude-code/sessoes-e-persistencia.md#por-que-o-claudejson-fica-separado).
+>
+> Com `DEV_CLAUDE_PROFILE=<nome>` (outra conta do Claude), a pasta montada em `.claude` passa a ser
+> `~/.claude-<nome>` e o `dev-docker` define `CLAUDE_CONFIG_DIR`, que põe o `.claude.json` dentro dela
+> ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo)).
 
 ---
 
@@ -676,6 +680,7 @@ código de terceiros.
 | Pacote instalado via `apt-get` some a cada sessão | Comportamento esperado — `/usr` não é persistente | Promova a instalação pro `Dockerfile` e reconstrua a imagem |
 | Obsidian não abre/edita uma nota criada pelo agente | Arquivo antigo, criado antes da correção com `--user` | Rode o `chown` da [seção 13](#corrigindo-arquivos-antigos) |
 | `failed to bind host port ... address already in use` | Outro programa do host (ou outro container) usa a porta pedida em `DEV_PORTS` | `ss -ltnp \| grep :<porta>` no host e escolha outra, ex.: `DEV_PORTS="8090:8080"` |
+| Com `DEV_CLAUDE_PROFILE`, o Claude pede login e não tem suas skills nem memórias | Proposital: o perfil usa outra pasta (`~/.claude-<nome>`) | Faça `/login` com a outra conta; copie no host o que quiser igual ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo)) |
 | `could not lock config file .git/config` ou `Read-only file system` em `.git/hooks` | Proteção do `.git` (v0.2), proposital | Faça a mudança no host, ou abra a sessão com `DEV_GIT_RW=1` |
 | `claude --version` não muda depois de dias | Auto-update desligado na imagem (v0.2) | `sudo docker build --build-arg AGENTS_REFRESH=$(date +%s) -t dev-sandbox .` |
 | `claude --version` não muda mesmo depois do rebuild | Uma cópia antiga em `~/.local/bin` está antes da imagem no `PATH` ([aprendizado](docs/aprendizados/2026-10-claude-autoupdate-orfao.md)) | Confira com `which claude` no container. Se for `/tmp/dev-home/.local/bin/claude`, rode no host `rm ~/.cache/dev-sandbox/home/.local/bin/claude` |

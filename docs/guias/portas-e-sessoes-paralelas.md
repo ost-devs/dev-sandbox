@@ -106,3 +106,30 @@ claude --worktree nova-tela        # cria .claude/worktrees/nova-tela num branch
 
 Cada agente pode estar no mesmo container (via `exec`) ou num container
 separado: o `~/.claude` compartilhado suporta várias sessões simultâneas.
+
+### Outra conta do Claude ao mesmo tempo
+
+Para usar uma segunda conta do Claude (por exemplo, quando a primeira bateu no limite de uso),
+abra o container com um perfil. No **host**:
+
+```bash
+DEV_CLAUDE_PROFILE=paralelo dev-docker              # ou: DEV_CLAUDE_PROFILE=paralelo dd-meu-site
+```
+
+Dentro do container, na primeira vez, rode `claude` e faça `/login` com a outra conta.
+
+| | Sem perfil | `DEV_CLAUDE_PROFILE=paralelo` |
+|---|---|---|
+| Pasta do host usada como `~/.claude` | `~/.claude` | `~/.claude-paralelo` (criada sozinha) |
+| Login | sua conta de sempre | o que você fizer no `/login` |
+| Skills, settings, memórias, conversas | as suas | começa vazio |
+| `~/.claude.json` (pastas confiáveis, MCPs pessoais) | na home do container | dentro de `~/.claude-paralelo` |
+
+- As duas contas rodam ao mesmo tempo, em containers separados: cada container ganha um nome próprio.
+- O nome do perfil é livre (letras minúsculas, números, `-` e `_`). Cada nome é uma pasta: `~/.claude-<nome>`.
+- Quer alguma skill ou settings igual nas duas contas? Copie de `~/.claude` para `~/.claude-paralelo` no host.
+  Memórias se compartilham com `/share-memories`.
+- O resto da home do container (histórico do bash, caches) continua o mesmo para os dois perfis.
+
+Por que o `dev-docker` também define `CLAUDE_CONFIG_DIR` nesse caso: [aprendizado](../aprendizados/2026-12-claude-json-fora-da-pasta-claude.md).
+Conferido em 12/2026 (Claude Code 2.1.339); a ideia vem da [documentação oficial](https://code.claude.com/docs/en/authentication).

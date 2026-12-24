@@ -28,6 +28,11 @@ compartilhado, porque esse fica em `~/.claude/.credentials.json`.
 Montar o arquivo do host por cima não é uma boa ideia: o Claude regrava o
 arquivo trocando-o por um novo, e um bind mount de arquivo único quebra com isso.
 
+A variável `CLAUDE_CONFIG_DIR` põe o arquivo dentro da pasta. O `dev-docker` já usa isso para a
+[segunda conta](../guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo). Usar
+também na conta normal é uma possibilidade registrada para uma versão futura
+([aprendizado](../aprendizados/2026-12-claude-json-fora-da-pasta-claude.md#possibilidade-para-uma-versão-futura-não-implementada)).
+
 ## A pasta `/tmp/claude-<uid>` (scratchpad)
 
 É onde o Claude guarda arquivos de trabalho da sessão: scripts auxiliares,

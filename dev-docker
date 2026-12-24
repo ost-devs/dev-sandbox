@@ -16,6 +16,8 @@ set -euo pipefail
 #                                     (padrão: nenhuma — várias sessões em paralelo)
 #   DEV_GIT_RW=1                      libera escrita em .git/hooks e .git/config
 #   DEV_IMAGE=dev-sandbox:latest      outra tag da imagem
+#   DEV_CLAUDE_PROFILE=paralelo       outra conta do Claude: usa ~/.claude-paralelo do host
+#                                     no lugar de ~/.claude (login, skills e memórias próprios)
 
 NOME=""
 ATALHO=""
@@ -115,6 +117,20 @@ GEMINI_PATH="$HOME/.gemini"   # agy
 CLAUDE_PATH="$HOME/.claude"   # Claude Code
 CODEX_PATH="$HOME/.codex"     # Codex CLI
 
+# Outra conta do Claude em paralelo: outra pasta do host no mesmo lugar do
+# container. CLAUDE_CONFIG_DIR faz o Claude guardar o .claude.json dentro dela;
+# sem isso, as duas contas dividiriam o da home genérica.
+CLAUDE_ENV=()
+PERFIL="${DEV_CLAUDE_PROFILE:-}"
+if [ -n "$PERFIL" ]; then
+  if [[ ! "$PERFIL" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+    echo "DEV_CLAUDE_PROFILE inválido: '$PERFIL'. Use letras minúsculas, números, - e _ (ex.: paralelo)." >&2
+    exit 1
+  fi
+  CLAUDE_PATH="$HOME/.claude-$PERFIL"
+  CLAUDE_ENV=(--env "CLAUDE_CONFIG_DIR=/tmp/dev-home/.claude")
+fi
+
 # Cache de pacotes cargo — separado por design (ver DOCUMENTACAO.md).
 CARGO_CACHE_PATH="$HOME/.cache/dev-sandbox/cargo"
 
@@ -195,6 +211,7 @@ SLUG="$(basename "${NOME:-$REPO_PATH}" | tr -c 'a-zA-Z0-9_.-' '-' | sed 's/^[-.]
 NAME="dev-${SLUG:-raiz}-$$"
 
 echo "▶ $NAME  |  $REPO_PATH → $MOUNT_PATH  |  portas: ${DEV_PORTS:-nenhuma}  |  .git protegidos: $GIT_PROTECTED"
+[ -n "$PERFIL" ] && echo "  Conta do Claude: perfil '$PERFIL' ($CLAUDE_PATH). Na primeira vez, faça /login."
 echo "  Outro terminal neste container: sudo docker exec -it $NAME bash"
 
 # Marca o início da sessão para o relatório de saída (abaixo).
@@ -214,6 +231,7 @@ sudo docker run -it --rm \
   --env "DEV_SANDBOX_NAME=$NAME" \
   --env "DEV_SANDBOX_PORTS=${DEV_PORTS:-}" \
   --env "CLAUDE_CODE_TMPDIR=/tmp/dev-home/.cache/claude-tmp" \
+  "${CLAUDE_ENV[@]}" \
   --mount "type=bind,src=$REPO_PATH,dst=$MOUNT_PATH" \
   "${GIT_MOUNTS[@]}" \
   --mount "type=bind,src=$DEV_HOME_PATH,dst=/tmp/dev-home" \
