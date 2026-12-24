@@ -10,6 +10,10 @@
 # 11/2026). Já vêm na imagem: Python + uv, Node 22 + pnpm/yarn, Rust +
 # clippy/rustfmt, Go, Java, GCC/Clang/cmake, Docker, PostgreSQL, Redis, git,
 # gh, jq, rg, tmux, Playwright e Chrome (/usr/bin/google-chrome).
+# O Rust da imagem é só o stable: o nightly é opcional, como no Dockerfile.
+#
+# Opcional: WITH_RUST_NIGHTLY=1 (o mesmo --build-arg do Dockerfile)
+#   curl -fsSL .../nuvem/setup.sh | WITH_RUST_NIGHTLY=1 bash
 
 export DEBIAN_FRONTEND=noninteractive
 exec > >(tee -a /var/log/dev-sandbox-nuvem.log) 2>&1
@@ -33,6 +37,14 @@ for repo in taiki-e/cargo-llvm-cov sourcefrog/cargo-mutants; do
   curl -fsSL "https://github.com/$repo/releases/latest/download/$bin-$(uname -m)-unknown-linux-gnu.tar.gz" \
     | tar -xz -C /usr/local/bin "$bin" || echo "AVISO: $bin não foi instalado"
 done
+
+# ── Rust nightly opcional (WITH_RUST_NIGHTLY=1), como no Dockerfile ──
+# Com llvm-tools, miri e rust-src. ~10 s e ~880 MB (medido em 12/2026).
+if [ "${WITH_RUST_NIGHTLY:-0}" = "1" ]; then
+  rustup toolchain install nightly --profile minimal --allow-downgrade \
+    --component llvm-tools-preview --component miri --component rust-src \
+    || echo "AVISO: nightly não foi instalado"
+fi
 
 # ── /usr/bin/chromium: o mesmo caminho da imagem Docker ─────────
 # Aponta para o google-chrome da nuvem, um script que acrescenta

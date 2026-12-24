@@ -75,6 +75,7 @@ O que o script faz:
 - instala `typescript` e `tsx` globais;
 - instala as ferramentas de teste do Rust da imagem: `llvm-tools-preview`,
   `cargo llvm-cov` (cobertura) e `cargo mutants` (testes de mutação);
+- com `WITH_RUST_NIGHTLY=1`, instala o Rust nightly (veja abaixo);
 - cria `/usr/bin/chromium`, o mesmo caminho do Docker, apontando para o Chrome
   que já vem na nuvem;
 - escreve `~/.claude/CLAUDE.md`, que faz para o Claude o papel do
@@ -83,6 +84,22 @@ O que o script faz:
 
 Ele **não** baixa navegador: a imagem da nuvem já traz o Playwright com o
 Chrome dele ([por quê](../aprendizados/2026-11-nuvem-ja-traz-o-navegador.md)).
+
+**Rust nightly (opcional).** A nuvem só traz o Rust stable. Para ter o nightly
+com `llvm-tools`, `miri` (`cargo +nightly miri test`) e `rust-src`, o mesmo do
+`--build-arg WITH_RUST_NIGHTLY=1` da imagem Docker, troque o `| bash` da
+opção curta por `| WITH_RUST_NIGHTLY=1 bash`:
+
+```bash
+#!/bin/bash
+# dev-sandbox (docs/guias/nuvem.md). Versão: 2026-12-10
+curl -fsSL https://raw.githubusercontent.com/ost-devs/dev-sandbox/main/nuvem/setup.sh | WITH_RUST_NIGHTLY=1 bash
+```
+
+Ele é opcional pelo mesmo motivo da imagem: só serve a quem usa recurso
+instável do Rust, e ocupa cerca de 880 MB do disco da sessão (instala em
+~10 s). Na opção completa, ponha `WITH_RUST_NIGHTLY=1` numa linha antes do
+conteúdo colado.
 
 ### 2. Rede (*Network access*)
 
@@ -133,11 +150,11 @@ linhas **embaixo** do `curl`, no campo do setup script. Termine cada uma em
 `|| true` (se o script falhar, a sessão não abre) e prefira binários prontos a
 compilar: o script precisa terminar em menos de ~5 minutos para entrar no cache.
 
-Exemplo: Rust nightly, para recursos instáveis como `cargo +nightly llvm-cov
---doctests` (o `cargo llvm-cov` e o `cargo mutants` já vêm no `nuvem/setup.sh`):
+Exemplo: o `protoc`, para um projeto que gera código de arquivos `.proto`
+(o Rust nightly não precisa disto: é o `WITH_RUST_NIGHTLY=1` acima):
 
 ```bash
-rustup toolchain install nightly --profile minimal --component llvm-tools-preview || echo "AVISO: nightly não foi instalado"
+apt-get install -y -qq protobuf-compiler || echo "AVISO: protoc não foi instalado"
 ```
 
 As mesmas linhas servem no seu PC: ponha em [`local/extra.sh`](../../local/README.md)

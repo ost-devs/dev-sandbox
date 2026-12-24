@@ -17,7 +17,9 @@ oficial.
   `/etc/chromium.d`, porque a sandbox interna do Chromium não monta dentro do container
   ([aprendizado](docs/aprendizados/2026-11-puppeteer-sem-sandbox-do-chromium.md)). Precisa de rebuild.
 - **Triagem do `feedback.md`:** `time` (GNU, pico de memória com `time -v`) na imagem e na nuvem; o nightly
-  opcional traz `miri` e `rust-src`; o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
+  opcional traz `miri` e `rust-src`, na imagem e agora também na nuvem
+  (`curl ... | WITH_RUST_NIGHTLY=1 bash`; a nuvem só traz o stable,
+  [guia](docs/guias/nuvem.md#1-setup-script)); o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
 - **Outra conta do Claude ao mesmo tempo:** `paralelo dev-docker` (ou `paralelo dd-NOME`) abre o container com a
   outra conta, e só a conta muda: conversas, memórias, skills e settings são as do `~/.claude`, então dá para
