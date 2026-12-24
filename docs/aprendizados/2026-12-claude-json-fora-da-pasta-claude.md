@@ -40,8 +40,13 @@ A primeira versão do perfil (`~/.claude-paralelo` no lugar do `~/.claude`) sepa
 tudo o resto: o perfil abria sem as conversas, sem as memórias e sem as skills. Não dava para continuar no
 perfil uma tarefa que bateu no limite da outra conta, e as memórias iam se duplicar.
 
-As conversas não ficam presas à conta: são arquivos em `~/.claude/projects/`. O que é da conta é o login
-(`.credentials.json`) e o `.claude.json`. A segunda versão separa só esses dois e liga o resto por links. Teste no
+As conversas são arquivos em `~/.claude/projects/`, então dá para compartilhar entre as contas. O que é da
+conta é o login (`.credentials.json`) e o `.claude.json`. A segunda versão separa só esses dois e liga o resto por links.
+
+Ao usar, apareceu uma ressalva: a conversa não fica **presa** à conta, mas guarda qual conta a começou
+(`accountUuid` e `organizationUuid` nas linhas do `.jsonl`). Ao retomar na outra conta, o Claude Code 2.1.339
+pergunta "Esta sessão pertence a outra conta" e oferece copiar a conversa para a conta atual e continuar. A cópia
+funciona. Não achamos esse comportamento descrito na documentação. Teste no
 container (Claude Code 2.1.339): com `projects` como link para outra pasta, a conversa e uma memória gravada pelo
 Write foram parar no destino do link. O Write recusa link para **arquivo**
 ([aprendizado](./2026-10-write-edit-recusam-symlink.md)), mas passa por uma pasta que é link.

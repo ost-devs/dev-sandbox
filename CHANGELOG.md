@@ -21,7 +21,8 @@ oficial.
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
 - **Outra conta do Claude ao mesmo tempo:** `paralelo dev-docker` (ou `paralelo dd-NOME`) abre o container com a
   outra conta, e só a conta muda: conversas, memórias, skills e settings são as do `~/.claude`, então dá para
-  continuar com `claude --continue` uma tarefa que bateu no limite. O perfil fica em
+  continuar com `claude --continue` uma tarefa que bateu no limite (o Claude pede para copiar a conversa para a
+  outra conta; basta aceitar). O perfil fica em
   `~/.claude/dev-sandbox-profiles/paralelo/` (login e `.claude.json` próprios, links para o resto)
   ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo),
   [aprendizado](docs/aprendizados/2026-12-claude-json-fora-da-pasta-claude.md)). O comando `paralelo` se instala

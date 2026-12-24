@@ -135,6 +135,19 @@ paralelo dd-meu-site         # no host
 claude --continue            # no container: retoma a mesma conversa
 ```
 
+A conversa guarda a conta que a começou. Ao retomar na outra conta, o Claude pergunta
+"Esta sessão pertence a outra conta":
+
+| Opção | O que faz |
+|---|---|
+| **Copiar para <a outra conta> e continuar**, depois **Continue** | Use esta. Cria uma cópia da conversa na conta atual e segue dela. A original fica como estava |
+| Alterar login | **Evite.** Faz login de novo neste perfil, e o `paralelo` pode acabar ligado à conta errada |
+| Sair do Claude Code | Fecha sem fazer nada |
+
+O aviso da cópia diz que o histórico, inclusive os arquivos que o Claude leu, passa a ser compartilhado com a
+outra conta. Entre duas contas suas, isso não muda nada. Pense duas vezes se uma das contas for de uma empresa.
+Cada troca deixa uma cópia a mais no `/resume`.
+
 | | `dev-docker` | `paralelo dev-docker` |
 |---|---|---|
 | Login | sua conta de sempre | a outra conta (`/login` uma vez) |
