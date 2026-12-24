@@ -8,8 +8,7 @@
   2. Say so in your final message: `Missing in sandbox: <tool> — <what it would have saved>`.
   3. Append one line to `~/.dev-sandbox/feedback.md`: `- YYYY-MM-DD | <tool> | <project> | <why>`.
   Skip one-off curiosities.
-* No git credentials here (by design): commit, don't push; the user pushes from the host. Not a missing tool.
-
+* No git credentials here (by design): commit, don't push; the user pushes from the host.
 # Network and browser
 * Outbound internet works.
 * Browser tests work inside the container with headless Chromium at `/usr/bin/chromium`. Puppeteer already uses it; for Playwright, set `executablePath: '/usr/bin/chromium'` in the launch options instead of downloading browsers.
