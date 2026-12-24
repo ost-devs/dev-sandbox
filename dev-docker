@@ -16,8 +16,8 @@ set -euo pipefail
 #                                     (padrão: nenhuma — várias sessões em paralelo)
 #   DEV_GIT_RW=1                      libera escrita em .git/hooks e .git/config
 #   DEV_IMAGE=dev-sandbox:latest      outra tag da imagem
-#   DEV_CLAUDE_PROFILE=paralelo       outra conta do Claude: usa ~/.claude-paralelo do host
-#                                     no lugar de ~/.claude (login, skills e memórias próprios)
+#   DEV_CLAUDE_PROFILE=paralelo       outra conta do Claude: só o login muda (o comando
+#                                     paralelo faz isso); o resto continua do ~/.claude
 
 NOME=""
 ATALHO=""
@@ -117,18 +117,14 @@ GEMINI_PATH="$HOME/.gemini"   # agy
 CLAUDE_PATH="$HOME/.claude"   # Claude Code
 CODEX_PATH="$HOME/.codex"     # Codex CLI
 
-# Outra conta do Claude em paralelo: outra pasta do host no mesmo lugar do
-# container. CLAUDE_CONFIG_DIR faz o Claude guardar o .claude.json dentro dela;
-# sem isso, as duas contas dividiriam o da home genérica.
-CLAUDE_ENV=()
+# Outra conta do Claude em paralelo: só o login muda. O perfil é uma pasta
+# dentro do ~/.claude com login e .claude.json próprios; todo o resto são links
+# para o ~/.claude (conversas, memórias, skills, settings). CLAUDE_CONFIG_DIR
+# aponta o Claude para ela. Fica dentro do ~/.claude, então já está montada.
 PERFIL="${DEV_CLAUDE_PROFILE:-}"
-if [ -n "$PERFIL" ]; then
-  if [[ ! "$PERFIL" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
-    echo "DEV_CLAUDE_PROFILE inválido: '$PERFIL'. Use letras minúsculas, números, - e _ (ex.: paralelo)." >&2
-    exit 1
-  fi
-  CLAUDE_PATH="$HOME/.claude-$PERFIL"
-  CLAUDE_ENV=(--env "CLAUDE_CONFIG_DIR=/tmp/dev-home/.claude")
+if [ -n "$PERFIL" ] && [[ ! "$PERFIL" =~ ^[a-z0-9][a-z0-9_-]*$ ]]; then
+  echo "DEV_CLAUDE_PROFILE inválido: '$PERFIL'. Use letras minúsculas, números, - e _ (ex.: paralelo)." >&2
+  exit 1
 fi
 
 # Cache de pacotes cargo — separado por design (ver DOCUMENTACAO.md).
@@ -136,6 +132,41 @@ CARGO_CACHE_PATH="$HOME/.cache/dev-sandbox/cargo"
 
 mkdir -p "$DEV_HOME_PATH/.cache/claude-tmp" "$GEMINI_PATH" "$CLAUDE_PATH" \
   "$CODEX_PATH" "$CARGO_CACHE_PATH"
+
+# Do perfil, e não compartilhado: o login, o estado ligado à conta (.claude.json e
+# os backups dele, uso em /usage) e as sessões em segundo plano, que rodam com o
+# login de quem as abriu. Mais o backup em git do ~/.claude e a própria pasta de perfis.
+PERFIL_PROPRIO=" .credentials.json .claude.json backups stats-cache.json daemon daemon.lock \
+daemon.log daemon.status.json jobs .git .gitignore dev-sandbox-profiles "
+CLAUDE_ENV=()
+if [ -n "$PERFIL" ]; then
+  PERFIL_DIR="$CLAUDE_PATH/dev-sandbox-profiles/$PERFIL"
+  mkdir -p "$PERFIL_DIR"
+  chmod 700 "$CLAUDE_PATH/dev-sandbox-profiles" "$PERFIL_DIR"
+  for alvo in "$CLAUDE_PATH"/* "$CLAUDE_PATH"/.[!.]*; do
+    [ -e "$alvo" ] || [ -L "$alvo" ] || continue
+    item="$(basename "$alvo")"
+    [[ "$PERFIL_PROPRIO" == *" $item "* ]] && continue
+    if [ -L "$PERFIL_DIR/$item" ]; then
+      continue
+    elif [ -e "$PERFIL_DIR/$item" ]; then
+      echo "Aviso: $PERFIL_DIR/$item é do perfil, não um link para ~/.claude/$item." >&2
+      echo "  Compare os dois e apague o do perfil: na próxima vez ele vira link." >&2
+    else
+      ln -s "../../$item" "$PERFIL_DIR/$item"
+    fi
+  done
+  # Algo novo que o Claude criou só no perfil (ainda não existe no ~/.claude):
+  # passa para o ~/.claude e vira link, para as duas contas enxergarem.
+  for alvo in "$PERFIL_DIR"/* "$PERFIL_DIR"/.[!.]*; do
+    [ -e "$alvo" ] && [ ! -L "$alvo" ] || continue
+    item="$(basename "$alvo")"
+    [[ "$PERFIL_PROPRIO" == *" $item "* ]] && continue
+    [ -e "$CLAUDE_PATH/$item" ] && continue
+    mv "$alvo" "$CLAUDE_PATH/$item" && ln -s "../../$item" "$alvo"
+  done
+  CLAUDE_ENV=(--env "CLAUDE_CONFIG_DIR=/tmp/dev-home/.claude/dev-sandbox-profiles/$PERFIL")
+fi
 
 # ── Onde o repositório aparece dentro do container ───────────────
 # No mesmo caminho do host: o Claude Code separa memória e histórico por
@@ -211,7 +242,10 @@ SLUG="$(basename "${NOME:-$REPO_PATH}" | tr -c 'a-zA-Z0-9_.-' '-' | sed 's/^[-.]
 NAME="dev-${SLUG:-raiz}-$$"
 
 echo "▶ $NAME  |  $REPO_PATH → $MOUNT_PATH  |  portas: ${DEV_PORTS:-nenhuma}  |  .git protegidos: $GIT_PROTECTED"
-[ -n "$PERFIL" ] && echo "  Conta do Claude: perfil '$PERFIL' ($CLAUDE_PATH). Na primeira vez, faça /login."
+if [ -n "$PERFIL" ]; then
+  echo "  Conta do Claude: perfil '$PERFIL' (só o login muda; conversas e memórias são as do ~/.claude)."
+  [ -e "$PERFIL_DIR/.credentials.json" ] || echo "  Primeira vez neste perfil: rode claude e faça /login com a outra conta."
+fi
 echo "  Outro terminal neste container: sudo docker exec -it $NAME bash"
 
 # Marca o início da sessão para o relatório de saída (abaixo).

@@ -1,4 +1,4 @@
-# Duas contas do Claude dividiam o `.claude.json`
+# Duas contas do Claude: o que é da conta e o que não é
 
 - **Data:** 2026-12
 - **Ambiente:** dev-sandbox v0.5, Claude Code 2.1.339
@@ -35,9 +35,21 @@ CLAUDE_CONFIG_DIR=/caminho/vazio/cfg claude -p "oi"
 A documentação oficial recomenda essa variável para ter várias contas ao mesmo tempo, mas não diz com
 todas as letras onde o `.claude.json` vai parar. Isso foi o teste que mostrou.
 
+## Primeira versão: separava demais
+A primeira versão do perfil (`~/.claude-paralelo` no lugar do `~/.claude`) separava a conta, mas também separava
+tudo o resto: o perfil abria sem as conversas, sem as memórias e sem as skills. Não dava para continuar no
+perfil uma tarefa que bateu no limite da outra conta, e as memórias iam se duplicar.
+
+As conversas não ficam presas à conta: são arquivos em `~/.claude/projects/`. O que é da conta é o login
+(`.credentials.json`) e o `.claude.json`. A segunda versão separa só esses dois e liga o resto por links. Teste no
+container (Claude Code 2.1.339): com `projects` como link para outra pasta, a conversa e uma memória gravada pelo
+Write foram parar no destino do link. O Write recusa link para **arquivo**
+([aprendizado](./2026-10-write-edit-recusam-symlink.md)), mas passa por uma pasta que é link.
+
 ## O que mudou no dev-sandbox
-`DEV_CLAUDE_PROFILE=paralelo dev-docker` monta `~/.claude-paralelo` do host no lugar do `~/.claude`
-e define `CLAUDE_CONFIG_DIR` só nessa sessão
+`paralelo dev-docker` (ou `DEV_CLAUDE_PROFILE=paralelo dev-docker`) usa a pasta
+`~/.claude/dev-sandbox-profiles/paralelo/`, com login e `.claude.json` próprios e links para todo o resto do
+`~/.claude`. O `dev-docker` define `CLAUDE_CONFIG_DIR` só nessa sessão
 ([guia](../guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo)).
 
 ### Possibilidade para uma versão futura (não implementada)

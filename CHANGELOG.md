@@ -19,11 +19,14 @@ oficial.
 - **Triagem do `feedback.md`:** `time` (GNU, pico de memória com `time -v`) na imagem e na nuvem; o nightly
   opcional traz `miri` e `rust-src`; o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
-- **Outra conta do Claude ao mesmo tempo:** `paralelo dev-docker` (ou `paralelo dd-NOME`) usa `~/.claude-paralelo`
-  do host no lugar do `~/.claude`, com login, skills e memórias próprios. O `dev-docker` define `CLAUDE_CONFIG_DIR`
-  para o `.claude.json` também ficar separado ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo),
-  [aprendizado](docs/aprendizados/2026-12-claude-json-fora-da-pasta-claude.md)). O comando `paralelo` se instala com um link, como o `dev-docker`. Não precisa de rebuild. Falta testar
-  no host: duas contas abertas ao mesmo tempo.
+- **Outra conta do Claude ao mesmo tempo:** `paralelo dev-docker` (ou `paralelo dd-NOME`) abre o container com a
+  outra conta, e só a conta muda: conversas, memórias, skills e settings são as do `~/.claude`, então dá para
+  continuar com `claude --continue` uma tarefa que bateu no limite. O perfil fica em
+  `~/.claude/dev-sandbox-profiles/paralelo/` (login e `.claude.json` próprios, links para o resto)
+  ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo),
+  [aprendizado](docs/aprendizados/2026-12-claude-json-fora-da-pasta-claude.md)). O comando `paralelo` se instala
+  com um link, como o `dev-docker`. A regra que esconde o login do agente passa a cobrir o do perfil (precisa de
+  rebuild; o resto não). Falta testar no host: duas contas abertas ao mesmo tempo.
 - **Disco:** o guia da imagem mostra como descobrir o que enche a raiz (`du -x`, `docker system df`) e como pôr
   um teto no cache de build pelo `/etc/docker/daemon.json`. Sem teto, o Docker deixa o cache crescer até a raiz
   ficar com 20% livre: num caso real, chegou a 50 GB

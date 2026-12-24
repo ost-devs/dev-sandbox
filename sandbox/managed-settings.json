@@ -4,6 +4,8 @@
     "deny": [
       "Read(~/.claude/.credentials.json)",
       "Edit(~/.claude/.credentials.json)",
+      "Read(~/.claude/dev-sandbox-profiles/*/.credentials.json)",
+      "Edit(~/.claude/dev-sandbox-profiles/*/.credentials.json)",
       "Read(~/.codex/auth.json)",
       "Edit(~/.codex/auth.json)",
       "Read(~/.gemini/**/*cred*)",

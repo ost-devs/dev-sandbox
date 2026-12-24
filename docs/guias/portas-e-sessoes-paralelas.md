@@ -123,21 +123,40 @@ O `paralelo` é só um atalho para `DEV_CLAUDE_PROFILE=paralelo dev-docker`. Par
 ln -sf ~/dev-sandbox/paralelo ~/.local/bin/paralelo
 ```
 
-Dentro do container, na primeira vez, rode `claude` e faça `/login` com a outra conta.
+Dentro do container, na primeira vez, rode `claude` e faça `/login` com a outra conta. Depois disso, o
+`paralelo` já abre logado nela.
+
+**Só a conta muda.** Os projetos, as conversas, as memórias, as skills e as settings são os mesmos
+nas duas contas. Bateu o limite no meio de uma tarefa? No Claude, `/exit`; saia do container e continue
+com a outra conta:
+
+```bash
+paralelo dd-meu-site         # no host
+claude --continue            # no container: retoma a mesma conversa
+```
 
 | | `dev-docker` | `paralelo dev-docker` |
 |---|---|---|
-| Pasta do host usada como `~/.claude` | `~/.claude` | `~/.claude-paralelo` (criada sozinha) |
-| Login | sua conta de sempre | o que você fizer no `/login` |
-| Skills, settings, memórias, conversas | as suas | começa vazio |
-| `~/.claude.json` (pastas confiáveis, MCPs pessoais) | na home do container | dentro de `~/.claude-paralelo` |
+| Login | sua conta de sempre | a outra conta (`/login` uma vez) |
+| Conversas, memórias, skills, settings | `~/.claude` | as mesmas, do `~/.claude` |
+| `~/.claude.json` (pastas confiáveis, MCPs pessoais) | na home do container | próprio da conta |
+| Uso em `/usage` e sessões em segundo plano (`claude --bg`) | da conta | da conta |
 
-- As duas contas rodam ao mesmo tempo, em containers separados: cada container ganha um nome próprio.
+- As duas contas rodam ao mesmo tempo, em containers separados. Num container aberto com `paralelo`,
+  outro terminal (`sudo docker exec`) também usa a outra conta.
+- Na outra conta, cada projeto pergunta uma vez se você confia na pasta, e os MCPs adicionados com
+  `claude mcp add` (escopo de usuário) precisam ser adicionados de novo. Isso fica no `.claude.json`, que é da conta.
+- Logo depois da troca, a primeira mensagem tende a gastar mais do limite: o cache de prompt não passa de uma conta
+  para a outra (dedução, não medido).
 - Quer uma terceira conta? Use a variável com outro nome: `DEV_CLAUDE_PROFILE=outra dev-docker`. O nome é livre
-  (letras minúsculas, números, `-` e `_`), e cada nome é uma pasta: `~/.claude-<nome>`.
-- Quer alguma skill ou settings igual nas duas contas? Copie de `~/.claude` para `~/.claude-paralelo` no host.
-  Memórias se compartilham com `/share-memories`.
-- O resto da home do container (histórico do bash, caches) continua o mesmo para os dois perfis.
+  (letras minúsculas, números, `-` e `_`).
 
-Por que o `dev-docker` também define `CLAUDE_CONFIG_DIR` nesse caso: [aprendizado](../aprendizados/2026-12-claude-json-fora-da-pasta-claude.md).
+**Como funciona.** O perfil é a pasta `~/.claude/dev-sandbox-profiles/paralelo/`. Ela guarda só o login e o
+estado ligado à conta. Todo o resto são links para o `~/.claude`, refeitos a cada abertura. O `dev-docker` diz
+ao Claude que a pasta de configuração é essa (`CLAUDE_CONFIG_DIR`). Se algum link virar arquivo comum (por
+exemplo, o `settings.json` regravado pelo Claude), o `dev-docker` avisa ao abrir; compare os dois e apague o do
+perfil. A pasta fica fora do backup em git do `~/.claude`, se você usa o `.gitignore` do
+[guia de backup](./backup-e-git.md).
+
+Por que o `.claude.json` precisa de cuidado: [aprendizado](../aprendizados/2026-12-claude-json-fora-da-pasta-claude.md).
 Conferido em 12/2026 (Claude Code 2.1.339); a ideia vem da [documentação oficial](https://code.claude.com/docs/en/authentication).

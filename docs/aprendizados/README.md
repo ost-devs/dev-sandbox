@@ -58,4 +58,4 @@ Link para o commit/arquivo, ou "nada: só documentação".
 | 2026-11 | [O Puppeteer não abre o Chromium da imagem: "No usable sandbox"](./2026-11-puppeteer-sem-sandbox-do-chromium.md) |
 | 2026-12 | [Disco cheio de novo: o cache de build do Docker não tem teto](./2026-12-cache-de-build-enche-a-raiz.md) |
 | 2026-12 | [Uma falta proposital vira pedido de ferramenta](./2026-12-falta-proposital-vira-pedido.md) |
-| 2026-12 | [Duas contas do Claude dividiam o `.claude.json`](./2026-12-claude-json-fora-da-pasta-claude.md) |
+| 2026-12 | [Duas contas do Claude: o que é da conta e o que não é](./2026-12-claude-json-fora-da-pasta-claude.md) |
