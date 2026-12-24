@@ -38,7 +38,7 @@ costs more (silent workarounds, tokens, errors) than disk
 | Project at its host path | Claude keys memory/`--resume` by path; v0.1 `/workspace` mixed all projects | `docs/aprendizados/2026-10-memoria-misturada-entre-projetos.md` |
 | Whole `$HOME` persisted | New tools persist without listing them; cost: poisoned cache survives | `DOCUMENTACAO.md#por-que-a-home-inteira-e-montada` |
 | `~/.claude.json` not shared with host | Single-file bind mounts break on atomic rewrite | `docs/claude-code/sessoes-e-persistencia.md` |
-| `DEV_CLAUDE_PROFILE=<n>` mounts `~/.claude-<n>` at the same container path and sets `CLAUDE_CONFIG_DIR` | Second account in parallel; the env var moves `.claude.json` into the folder (tested 2.1.339). Same fix for the default profile is a recorded future option, not adopted | `docs/aprendizados/2026-12-claude-json-fora-da-pasta-claude.md` |
+| `DEV_CLAUDE_PROFILE=<n>` mounts `~/.claude-<n>` at the same container path and sets `CLAUDE_CONFIG_DIR` | Second account in parallel (`paralelo` script = `DEV_CLAUDE_PROFILE=paralelo exec "$@"`, symlinked like dev-docker); the env var moves `.claude.json` into the folder (tested 2.1.339). Same fix for the default profile is a recorded future option, not adopted | `docs/aprendizados/2026-12-claude-json-fora-da-pasta-claude.md` |
 | Auto-update off | Updates went to `$HOME` and were never used | `docs/aprendizados/2026-10-claude-autoupdate-orfao.md` |
 | No ports by default, `127.0.0.1` only | Conflicts (Syncthing) and one container at a time | `docs/aprendizados/2026-10-portas-fixas.md` |
 | Separate cargo registry; `cargo install` binaries are lost | Toolchain mismatch with host cache; only `registry` is mounted | `DOCUMENTACAO.md#por-que-o-cache-do-cargo-fica-separado` |

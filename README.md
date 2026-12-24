@@ -56,6 +56,7 @@ Assim, um `git pull` já atualiza o script:
 ```bash
 mkdir -p ~/.local/bin
 ln -sf ~/dev-sandbox/dev-docker ~/.local/bin/dev-docker
+ln -sf ~/dev-sandbox/paralelo ~/.local/bin/paralelo     # opcional: segunda conta do Claude
 echo "$PATH" | grep -q "$HOME/.local/bin" && echo "ok" || echo 'falta: adicione export PATH="$HOME/.local/bin:$PATH" ao ~/.bashrc'
 ```
 
@@ -109,7 +110,7 @@ Cuidados, como corrigir e o efeito na memória do Claude: [atalhos](DOCUMENTACAO
 | Abrir o site no navegador do host | `DEV_PORTS="5173" dev-docker` e o servidor em `0.0.0.0` ([guia](docs/guias/portas-e-sessoes-paralelas.md)) |
 | Outro terminal no mesmo container | `sudo docker exec -it <nome-mostrado-ao-iniciar> bash` |
 | Dois agentes no mesmo projeto | `claude --worktree <nome>` ([guia](docs/guias/portas-e-sessoes-paralelas.md#dois-agentes-no-mesmo-projeto)) |
-| Usar outra conta do Claude ao mesmo tempo | `DEV_CLAUDE_PROFILE=paralelo dev-docker` e `/login` na primeira vez ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo)) |
+| Usar outra conta do Claude ao mesmo tempo | `paralelo dev-docker` ou `paralelo dd-meu-site`, e `/login` na primeira vez ([guia](docs/guias/portas-e-sessoes-paralelas.md#outra-conta-do-claude-ao-mesmo-tempo)) |
 | Retomar a conversa depois do `exit` ou do limite de uso | Reabra o projeto do mesmo jeito (mesmo caminho ou mesmo nome) e `claude --continue` ([guia](docs/claude-code/sessoes-e-persistencia.md)) |
 | Não perder uma conversa importante (o Claude apaga as antigas em 30 dias) | `/rename`, `/export` e anote o ID ([guia](docs/claude-code/preservar-conversas.md)) |
 | Atualizar os agentes | `sudo docker build --build-arg AGENTS_REFRESH=$(date +%s) -t dev-sandbox .` (agentes, imagem e host: [guia](docs/guias/atualizacao.md)) |

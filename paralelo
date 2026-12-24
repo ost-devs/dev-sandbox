@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+
+# Uso: paralelo dev-docker [opções e caminho]
+#      paralelo dd-NOME   (ou dev-docker-NOME)
+#
+# Abre o container com a segunda conta do Claude: o mesmo que
+# DEV_CLAUDE_PROFILE=paralelo na frente do comando (ver dev-docker).
+
+case "${1:-}" in
+  dev-docker|dev-docker-*|dd-*|*/dev-docker|*/dev-docker-*|*/dd-*) ;;
+  *)
+    echo "Uso: paralelo dev-docker [caminho]   ou   paralelo dd-NOME" >&2
+    echo "Abre o container com a segunda conta do Claude (pasta ~/.claude-paralelo)." >&2
+    exit 1 ;;
+esac
+DEV_CLAUDE_PROFILE=paralelo exec "$@"

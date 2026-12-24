@@ -110,15 +110,22 @@ separado: o `~/.claude` compartilhado suporta várias sessões simultâneas.
 ### Outra conta do Claude ao mesmo tempo
 
 Para usar uma segunda conta do Claude (por exemplo, quando a primeira bateu no limite de uso),
-abra o container com um perfil. No **host**:
+abra o container com o comando `paralelo` na frente. No **host**:
 
 ```bash
-DEV_CLAUDE_PROFILE=paralelo dev-docker              # ou: DEV_CLAUDE_PROFILE=paralelo dd-meu-site
+paralelo dev-docker          # pasta onde o terminal está
+paralelo dd-meu-site         # funciona com qualquer atalho
+```
+
+O `paralelo` é só um atalho para `DEV_CLAUDE_PROFILE=paralelo dev-docker`. Para instalar, uma vez, no host:
+
+```bash
+ln -sf ~/dev-sandbox/paralelo ~/.local/bin/paralelo
 ```
 
 Dentro do container, na primeira vez, rode `claude` e faça `/login` com a outra conta.
 
-| | Sem perfil | `DEV_CLAUDE_PROFILE=paralelo` |
+| | `dev-docker` | `paralelo dev-docker` |
 |---|---|---|
 | Pasta do host usada como `~/.claude` | `~/.claude` | `~/.claude-paralelo` (criada sozinha) |
 | Login | sua conta de sempre | o que você fizer no `/login` |
@@ -126,7 +133,8 @@ Dentro do container, na primeira vez, rode `claude` e faça `/login` com a outra
 | `~/.claude.json` (pastas confiáveis, MCPs pessoais) | na home do container | dentro de `~/.claude-paralelo` |
 
 - As duas contas rodam ao mesmo tempo, em containers separados: cada container ganha um nome próprio.
-- O nome do perfil é livre (letras minúsculas, números, `-` e `_`). Cada nome é uma pasta: `~/.claude-<nome>`.
+- Quer uma terceira conta? Use a variável com outro nome: `DEV_CLAUDE_PROFILE=outra dev-docker`. O nome é livre
+  (letras minúsculas, números, `-` e `_`), e cada nome é uma pasta: `~/.claude-<nome>`.
 - Quer alguma skill ou settings igual nas duas contas? Copie de `~/.claude` para `~/.claude-paralelo` no host.
   Memórias se compartilham com `/share-memories`.
 - O resto da home do container (histórico do bash, caches) continua o mesmo para os dois perfis.
