@@ -4,12 +4,19 @@ set -euo pipefail
 # Uso: dev-docker [--nome NOME] [caminho-do-repo]
 #      dev-docker --atalho NOME [caminho-do-repo]   cria o comando dev-docker-NOME (e dd-NOME)
 #      dev-docker --atalhos                         lista os atalhos e as pastas deles
+#      dev-docker --nome NOME --guardar-pasta APELIDO CAMINHO[:rw]
+#      dev-docker --nome NOME --esquecer-pasta APELIDO
+#      dev-docker [--nome NOME] --pastas                  lista as pastas extras guardadas
 #
 #   --nome NOME   monta o projeto em /NOME em vez do caminho do host: caminho curto e
 #                 memória do Claude com nome estável (~/.claude/projects/-NOME/)
 #   --atalho NOME grava ~/.local/bin/dev-docker-NOME, que abre este projeto com
 #                 --nome NOME a partir de qualquer pasta. Sem caminho, usa a pasta
 #                 onde o terminal está; mostra a pasta e pede confirmação
+#   --pasta X     monta mais uma pasta em /pastas/<nome>, só leitura (X:rw libera escrita).
+#                 X é um caminho (com / ou começando por . ou ~) ou o apelido de uma
+#                 pasta guardada no projeto NOME. Repita para montar várias.
+#                 O atalho continua abrindo só o projeto: dd-NOME --pasta APELIDO
 #
 # Variáveis opcionais (detalhes em docs/guias/portas-e-sessoes-paralelas.md):
 #   DEV_PORTS="5173 3000 8090:8080"  portas publicadas só em 127.0.0.1
@@ -23,6 +30,11 @@ NOME=""
 ATALHO=""
 LISTAR=0
 ARG_PATH=""
+PASTAS=()          # specs de --pasta, na ordem
+GUARDAR=""         # apelido de --guardar-pasta
+GUARDAR_SPEC=""
+ESQUECER=""
+LISTAR_PASTAS=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --nome|--atalho)
@@ -30,6 +42,14 @@ while [ $# -gt 0 ]; do
       if [ "$1" = "--nome" ]; then NOME="$2"; else ATALHO="$2"; fi
       shift 2 ;;
     --atalhos) LISTAR=1; shift ;;
+    --pasta|--esquecer-pasta)
+      [ $# -ge 2 ] || { echo "$1 precisa de um valor (ex.: $1 docs)." >&2; exit 1; }
+      if [ "$1" = "--pasta" ]; then PASTAS+=("$2"); else ESQUECER="$2"; fi
+      shift 2 ;;
+    --guardar-pasta)
+      [ $# -ge 3 ] || { echo "Uso: --guardar-pasta APELIDO CAMINHO[:rw]" >&2; exit 1; }
+      GUARDAR="$2"; GUARDAR_SPEC="$3"; shift 3 ;;
+    --pastas)  LISTAR_PASTAS=1; shift ;;
     -*)       echo "Opção desconhecida: $1" >&2; exit 1 ;;
     *)        ARG_PATH="$1"; shift ;;
   esac
@@ -103,6 +123,116 @@ if [ -n "$ATALHO" ]; then
   exit 0
 fi
 [ -n "$NOME" ] && valida_nome "$NOME"
+
+# ── Pastas extras (--pasta) ──────────────────────────────────────
+# Cada uma aparece em /pastas/<apelido ou nome da pasta>, só leitura por padrão:
+# o caso comum é consulta (outra lib, documentação). As guardadas ficam por
+# projeto (--nome) em ~/.config/dev-sandbox/pastas/NOME, uma por linha:
+# apelido<TAB>caminho<TAB>ro|rw. O atalho não muda: abre só o projeto.
+PASTAS_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/dev-sandbox/pastas"
+
+valida_apelido() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9._-]*$ ]] || {
+    echo "Apelido inválido: '$1' (use a-z, 0-9, . _ -; sem / )." >&2; exit 1; }
+}
+
+# Separa o sufixo :rw/:ro. Saída: SPEC_SEM_MODO e SPEC_MODO (vazio se não veio).
+separa_modo() {
+  SPEC_SEM_MODO="$1"; SPEC_MODO=""
+  case "$1" in
+    *:rw) SPEC_SEM_MODO="${1%:rw}"; SPEC_MODO=rw ;;
+    *:ro) SPEC_SEM_MODO="${1%:ro}"; SPEC_MODO=ro ;;
+  esac
+}
+
+# Caminho real de uma pasta extra, recusando o que entregaria demais ao agente
+# ou quebraria a sintaxe do --mount (vírgula) e do arquivo de pastas (TAB).
+caminho_extra() {
+  local c
+  c="$(realpath -e -- "$1" 2>/dev/null)" && [ -d "$c" ] || {
+    echo "Pasta extra não encontrada: '$1'." >&2; exit 1; }
+  if [ "$c" = "/" ] || [ "$c" = "$HOME" ] || [[ "$HOME" == "$c"/* ]]; then
+    echo "Recusado: '$c' é a raiz ou contém a sua home; monte só a pasta que precisa." >&2; exit 1
+  fi
+  case "$c" in
+    *,*|*$'\t'*|*$'\n'*) echo "Recusado: '$c' tem vírgula, TAB ou quebra de linha no caminho." >&2; exit 1 ;;
+  esac
+  printf '%s' "$c"
+}
+
+if [ "$LISTAR_PASTAS" = "1" ]; then
+  achou=0
+  for f in "$PASTAS_DIR"/*; do
+    [ -f "$f" ] || continue
+    [ -z "$NOME" ] || [ "$(basename "$f")" = "$NOME" ] || continue
+    while IFS=$'\t' read -r a c m; do
+      [ -n "$a" ] || continue
+      printf '  %-16s %-10s → %s (%s)\n' "$(basename "$f")" "$a" "$c" \
+        "$([ "$m" = rw ] && echo "com escrita" || echo "só leitura")"
+      achou=1
+    done < "$f"
+  done
+  [ "$achou" = "1" ] || echo "Nenhuma pasta guardada${NOME:+ no projeto $NOME} (--nome NOME --guardar-pasta APELIDO CAMINHO)."
+  exit 0
+fi
+
+if [ -n "$GUARDAR" ] || [ -n "$ESQUECER" ]; then
+  [ -n "$NOME" ] || { echo "Pastas guardadas são por projeto: use com --nome NOME (ou pelo atalho dd-NOME)." >&2; exit 1; }
+  ARQ="$PASTAS_DIR/$NOME"
+  ALVO="${GUARDAR:-$ESQUECER}"
+  valida_apelido "$ALVO"
+  RESTO=""
+  ANTES=""
+  if [ -f "$ARQ" ]; then
+    RESTO="$(awk -F'\t' -v a="$ALVO" '$1 != a' "$ARQ")"
+    ANTES="$(awk -F'\t' -v a="$ALVO" '$1 == a {print $2 " (" $3 ")"}' "$ARQ")"
+  fi
+  if [ -n "$ESQUECER" ]; then
+    [ -n "$ANTES" ] || { echo "O projeto $NOME não tem pasta guardada com o apelido '$ALVO'." >&2; exit 1; }
+    if [ -n "$RESTO" ]; then printf '%s\n' "$RESTO" > "$ARQ"; else rm -f "$ARQ"; fi
+    echo "Esquecida: $ALVO → $ANTES. A pasta em si não foi tocada."
+    exit 0
+  fi
+  separa_modo "$GUARDAR_SPEC"
+  CAM="$(caminho_extra "$SPEC_SEM_MODO")"
+  mkdir -p "$PASTAS_DIR"
+  { [ -n "$RESTO" ] && printf '%s\n' "$RESTO"
+    printf '%s\t%s\t%s\n' "$ALVO" "$CAM" "${SPEC_MODO:-ro}"; } > "$ARQ"
+  [ -n "$ANTES" ] && echo "Antes: $ALVO → $ANTES"
+  echo "Guardada no projeto $NOME: $ALVO → $CAM ($([ "${SPEC_MODO:-ro}" = rw ] && echo "com escrita" || echo "só leitura"))"
+  echo "Para usar: dd-$NOME --pasta $ALVO   (ou dev-docker --nome $NOME --pasta $ALVO)"
+  exit 0
+fi
+
+# Resolve cada --pasta em EXTRA_SRC/EXTRA_DST/EXTRA_MODO (listas paralelas).
+EXTRA_SRC=(); EXTRA_DST=(); EXTRA_MODO=()
+for spec in "${PASTAS[@]}"; do
+  separa_modo "$spec"
+  case "$SPEC_SEM_MODO" in
+    */*|.*|"~"*)
+      src="$(caminho_extra "$SPEC_SEM_MODO")"
+      dst="$(basename "$src" | tr -c 'a-zA-Z0-9._\n-' '-')"
+      modo="${SPEC_MODO:-ro}" ;;
+    *)
+      valida_apelido "$SPEC_SEM_MODO"
+      linha=""
+      [ -n "$NOME" ] && [ -f "$PASTAS_DIR/$NOME" ] && \
+        linha="$(awk -F'\t' -v a="$SPEC_SEM_MODO" '$1 == a' "$PASTAS_DIR/$NOME")"
+      if [ -z "$linha" ]; then
+        echo "Pasta '$SPEC_SEM_MODO': não há apelido guardado com esse nome${NOME:+ no projeto $NOME}." >&2
+        echo "  Caminho? Escreva ./$SPEC_SEM_MODO. Ver as guardadas: dev-docker${NOME:+ --nome $NOME} --pastas" >&2
+        exit 1
+      fi
+      IFS=$'\t' read -r dst src modo <<< "$linha"
+      src="$(caminho_extra "$src")"
+      modo="${SPEC_MODO:-$modo}" ;;
+  esac
+  for d in "${EXTRA_DST[@]}"; do
+    [ "$d" != "$dst" ] || { echo "Duas pastas extras iriam para /pastas/$dst; use um apelido para uma delas." >&2; exit 1; }
+  done
+  EXTRA_SRC+=("$src"); EXTRA_DST+=("$dst"); EXTRA_MODO+=("$modo")
+done
+
 HOST_UID="$(id -u)"
 HOST_GID="$(id -g)"
 IMAGE="${DEV_IMAGE:-dev-sandbox:latest}"
@@ -202,29 +332,50 @@ fi
 # criado durante a sessão.
 GIT_MOUNTS=()
 GIT_PROTECTED=0
-if [ "${DEV_GIT_RW:-0}" != "1" ]; then
+# $1 = pasta no host, $2 = onde ela aparece no container.
+protege_git() {
+  local raiz="$1" destino="$2" gitdir rel moddir mrel modcfg
   while IFS= read -r -d '' gitdir; do
-    rel="${gitdir#"${REPO_PATH%/}"}"
+    rel="${gitdir#"${raiz%/}"}"
     mkdir -p "$gitdir/hooks"
-    GIT_MOUNTS+=(--mount "type=bind,src=$gitdir/hooks,dst=$MOUNT_PATH$rel/hooks,readonly")
+    GIT_MOUNTS+=(--mount "type=bind,src=$gitdir/hooks,dst=$destino$rel/hooks,readonly")
     if [ -f "$gitdir/config" ]; then
-      GIT_MOUNTS+=(--mount "type=bind,src=$gitdir/config,dst=$MOUNT_PATH$rel/config,readonly")
+      GIT_MOUNTS+=(--mount "type=bind,src=$gitdir/config,dst=$destino$rel/config,readonly")
     fi
     GIT_PROTECTED=$((GIT_PROTECTED + 1))
     # Submódulos: o git de cada um mora em .git/modules/<nome>/, com hooks e
     # config próprios. As podas evitam confundir um ref chamado "config".
     while IFS= read -r -d '' modcfg; do
       moddir="$(dirname "$modcfg")"
-      mrel="${moddir#"${REPO_PATH%/}"}"
+      mrel="${moddir#"${raiz%/}"}"
       mkdir -p "$moddir/hooks"
-      GIT_MOUNTS+=(--mount "type=bind,src=$moddir/hooks,dst=$MOUNT_PATH$mrel/hooks,readonly")
-      GIT_MOUNTS+=(--mount "type=bind,src=$modcfg,dst=$MOUNT_PATH$mrel/config,readonly")
+      GIT_MOUNTS+=(--mount "type=bind,src=$moddir/hooks,dst=$destino$mrel/hooks,readonly")
+      GIT_MOUNTS+=(--mount "type=bind,src=$modcfg,dst=$destino$mrel/config,readonly")
       GIT_PROTECTED=$((GIT_PROTECTED + 1))
     done < <(find "$gitdir/modules" -mindepth 2 -type d \
                \( -name objects -o -name refs -o -name logs -o -name hooks -o -name info \) -prune \
                -o -type f -name config -print0 2>/dev/null)
-  done < <(find "$REPO_PATH" -maxdepth 3 \( -name node_modules -o -name target \) -prune \
+  done < <(find "$raiz" -maxdepth 3 \( -name node_modules -o -name target \) -prune \
              -o -name .git -type d -print0 -prune 2>/dev/null)
+}
+if [ "${DEV_GIT_RW:-0}" != "1" ]; then
+  protege_git "$REPO_PATH" "$MOUNT_PATH"
+  # Pastas extras com escrita também: só leitura, o .git delas já está protegido.
+  for k in "${!EXTRA_SRC[@]}"; do
+    [ "${EXTRA_MODO[$k]}" = rw ] && protege_git "${EXTRA_SRC[$k]}" "/pastas/${EXTRA_DST[$k]}"
+  done
+fi
+
+# ── Pastas extras: os mounts ─────────────────────────────────────
+EXTRA_MOUNTS=()
+if [ "${#EXTRA_SRC[@]}" -gt 0 ]; then
+  if [ "$MOUNT_PATH" = "/pastas" ] || [[ "$MOUNT_PATH" == /pastas/* ]]; then
+    echo "O projeto está em $MOUNT_PATH, onde ficariam as pastas extras; use outro --nome." >&2; exit 1
+  fi
+  for k in "${!EXTRA_SRC[@]}"; do
+    opt=""; [ "${EXTRA_MODO[$k]}" = rw ] || opt=",readonly"
+    EXTRA_MOUNTS+=(--mount "type=bind,src=${EXTRA_SRC[$k]},dst=/pastas/${EXTRA_DST[$k]}$opt")
+  done
 fi
 
 # ── Portas (opcional) ────────────────────────────────────────────
@@ -246,6 +397,10 @@ if [ -n "$PERFIL" ]; then
   echo "  Conta do Claude: perfil '$PERFIL' (só o login muda; conversas e memórias são as do ~/.claude)."
   [ -e "$PERFIL_DIR/.credentials.json" ] || echo "  Primeira vez neste perfil: rode claude e faça /login com a outra conta."
 fi
+for k in "${!EXTRA_SRC[@]}"; do
+  echo "  Pasta extra: ${EXTRA_SRC[$k]} → /pastas/${EXTRA_DST[$k]} ($([ "${EXTRA_MODO[$k]}" = rw ] && echo "com escrita" || echo "só leitura"))"
+done
+[ "${#EXTRA_SRC[@]}" -gt 0 ] && echo "  No Claude: claude --add-dir /pastas/<nome> (ou /add-dir na sessão) para trabalhar nela sem pedir permissão."
 echo "  Outro terminal neste container: sudo docker exec -it $NAME bash"
 
 # Marca o início da sessão para o relatório de saída (abaixo).
@@ -267,6 +422,7 @@ sudo docker run -it --rm \
   --env "CLAUDE_CODE_TMPDIR=/tmp/dev-home/.cache/claude-tmp" \
   "${CLAUDE_ENV[@]}" \
   --mount "type=bind,src=$REPO_PATH,dst=$MOUNT_PATH" \
+  "${EXTRA_MOUNTS[@]}" \
   "${GIT_MOUNTS[@]}" \
   --mount "type=bind,src=$DEV_HOME_PATH,dst=/tmp/dev-home" \
   --mount "type=bind,src=$GEMINI_PATH,dst=/tmp/dev-home/.gemini" \
@@ -281,21 +437,29 @@ sudo docker run -it --rm \
 # .vscode, build.rs e o .git de repositórios que a proteção acima não cobre
 # (criados na sessão ou mais fundos). Usa ctime (-cnewer), que o agente não
 # consegue disfarçar com `touch`. Pula a raiz e a home: varrer tudo seria lento.
-if [ "$REPO_PATH" != "/" ] && [ "$REPO_PATH" != "$HOME" ] && [[ "$HOME" != "$REPO_PATH"/* ]]; then
-  MUDADOS="$(find "$REPO_PATH" \( -name node_modules -o -name target -o -path '*/.git/objects' \) -prune \
+# $1 = pasta no host; $2 = prefixo para os nomes no relatório.
+relatorio() {
+  local raiz="$1" prefixo="$2" mudados f
+  mudados="$(find "$raiz" \( -name node_modules -o -name target -o -path '*/.git/objects' \) -prune \
     -o -type f -cnewer "$MARCA" ! -name '*.sample' \( \
       -path '*/.git/hooks/*' -o -path '*/.git/config' \
       -o -path '*/.git/modules/*/hooks/*' -o -path '*/.git/modules/*/config' \
       -o -path '*/.vscode/*' -o -path '*/.husky/*' -o -name .envrc \
       -o -name 'lefthook*.yml' -o -name '.lefthook*' -o -name .pre-commit-config.yaml \
       -o -name package.json -o -name Makefile -o -name build.rs -o -name 'tauri.conf.json*' \
-    \) -print 2>/dev/null | sed "s|^${REPO_PATH%/}/||" | head -n 30 || true)"
-  if [ -n "$MUDADOS" ]; then
+    \) -print 2>/dev/null | sed "s|^${raiz%/}/|$prefixo|" | head -n 30 || true)"
+  if [ -n "$mudados" ]; then
     echo
     echo "⚠️  Mudaram nesta sessão e rodam no host (revise antes de usar git, npm, make,"
-    echo "   cargo ou o VS Code fora do container; até 30 arquivos):"
-    while IFS= read -r f; do echo "     $f"; done <<< "$MUDADOS"
+    echo "   cargo ou o VS Code fora do container; até 30 arquivos${prefixo:+, em $raiz}):"
+    while IFS= read -r f; do echo "     $f"; done <<< "$mudados"
     echo "   Ver o que mudou: git diff -- <arquivo>"
   fi
+}
+if [ "$REPO_PATH" != "/" ] && [ "$REPO_PATH" != "$HOME" ] && [[ "$HOME" != "$REPO_PATH"/* ]]; then
+  relatorio "$REPO_PATH" ""
 fi
+for k in "${!EXTRA_SRC[@]}"; do
+  [ "${EXTRA_MODO[$k]}" = rw ] && relatorio "${EXTRA_SRC[$k]}" "/pastas/${EXTRA_DST[$k]}/"
+done
 exit "$STATUS"

@@ -13,6 +13,7 @@ pular direto na dúvida específica.
 3. [O problema de fundo: bind mount e UID](#o-problema-de-fundo-bind-mount-e-uid)
    - [Por que o projeto é montado no mesmo caminho do host](#por-que-o-projeto-e-montado-no-mesmo-caminho-do-host)
    - [Projeto com nome e atalhos](#projeto-com-nome)
+   - [Mais pastas no mesmo container](#pastas-extras)
 4. [Por que /root precisa de permissões especiais](#por-que-root-precisa-de-permissoes-especiais)
 5. [Por que $HOME não pode continuar sendo /root](#por-que-home-nao-pode-continuar-sendo-root)
 6. [Por que a home inteira é montada, não pasta por pasta](#por-que-a-home-inteira-e-montada)
@@ -205,6 +206,49 @@ renomeou a pasta do projeto (ou a do dev-sandbox): crie o atalho de novo.
 Dois projetos com o mesmo nome dividem a memória: escolha nomes únicos. Ao
 trocar um projeto de um modo para o outro, a memória fica na pasta antiga;
 mova uma vez ([como](docs/claude-code/migrar-memorias.md)).
+
+<a id="pastas-extras"></a>
+### Mais pastas no mesmo container
+
+O projeto continua sendo um só: é ele que define a pasta de trabalho, a
+memória do Claude e o `CLAUDE.md`. Outras pastas entram como extras, em
+`/pastas/<nome>`, e **só leitura** por padrão (o caso comum é consultar outra
+lib ou uma documentação). Com `:rw` no fim, entram com escrita.
+
+```bash
+dev-docker --nome meu-site --pasta ~/libs/design-system            # → /pastas/design-system, só leitura
+dd-meu-site --pasta ~/libs/design-system:rw --pasta ~/docs/api     # pelo atalho, várias, uma com escrita
+```
+
+O atalho continua abrindo só o projeto; as pastas extras vão só quando você
+pede. Para não digitar o caminho toda vez, **guarde a pasta com um apelido**
+no projeto:
+
+| Quero... | Como |
+|---|---|
+| Guardar | `dd-meu-site --guardar-pasta ds ~/libs/design-system` (com `:rw` no fim, guarda com escrita) |
+| Usar | `dd-meu-site --pasta ds` (→ `/pastas/ds`); várias: `--pasta ds --pasta api` |
+| Usar com escrita só desta vez | `dd-meu-site --pasta ds:rw` |
+| Ver as guardadas | `dd-meu-site --pastas` (todas de todos os projetos: `dev-docker --pastas`) |
+| Trocar o caminho | Guarde de novo com o mesmo apelido |
+| Apagar | `dd-meu-site --esquecer-pasta ds` (a pasta em si não é tocada) |
+
+Sem o atalho, troque `dd-meu-site` por `dev-docker --nome meu-site`: as
+guardadas são por projeto, então pedem `--nome`. Elas ficam em
+`~/.config/dev-sandbox/pastas/meu-site`, uma por linha.
+
+Um valor com `/`, ou começando por `.` ou `~`, é caminho; sem isso, é apelido.
+Uma subpasta da pasta atual, como caminho, se escreve `./docs`.
+
+**No Claude.** Ele lê `/pastas/...`, mas pede permissão por estar fora do
+projeto. Para trabalhar nela como no projeto: `claude --add-dir /pastas/ds`, ou
+`/add-dir /pastas/ds` com a sessão aberta. Diga também a ele o que tem lá: ele
+não sabe que a pasta existe.
+
+**Cuidados.** O script recusa `/` e pastas que contêm a sua home, e não deixa
+duas pastas no mesmo `/pastas/<nome>` (use um apelido para uma delas). Uma
+pasta com escrita ganha a mesma [proteção do `.git`](docs/guias/seguranca.md)
+e o mesmo relatório de saída do projeto: só leitura, ela não precisa disso.
 
 ---
 
@@ -649,6 +693,7 @@ especificamente, limpe cada um à parte.
 | Bind mount do projeto | Expõe somente o repositório em uso | Sim |
 | `.git/hooks` e `.git/config` somente leitura | Impede que o agente plante código que roda no host no próximo `git`, também nos repositórios até dois níveis dentro da pasta montada e nos submódulos ([o que fica de fora](docs/guias/seguranca.md)) | Sim, a menos que `DEV_GIT_RW=1` (v0.2; repositórios internos desde a v0.3; submódulos desde a v0.4) |
 | Relatório de saída do `dev-docker` | Lista os arquivos que rodam no host e mudaram na sessão (`.vscode`, hooks versionados, `build.rs`, `.git` sem proteção...) | Só ao sair: com a sessão aberta, um `git` no host já roda o que mudou. Nunca quando a pasta montada é a raiz ou a home (v0.4) |
+| [Pastas extras](#pastas-extras) só leitura | `--pasta` monta outra pasta sem escrita; com `:rw`, ela ganha a proteção do `.git` e o relatório de saída | Padrão; `:rw` abre a pasta toda ao agente, como o projeto (v0.5) |
 | `deny` em `/etc/claude-code/managed-settings.json` | Impede as ferramentas de leitura e edição do Claude Code de abrir as credenciais dos agentes, inclusive via `cat`, `head` ou `sed` no terminal; um script (Python, Node) que abra o arquivo sozinho passa | Sim, só no Claude Code (v0.4) |
 | `--cap-drop ALL` + `no-new-privileges` | Tira do container privilégios de kernel de que ninguém precisa e bloqueia binários setuid | Sim (v0.2) |
 | Portas só em `127.0.0.1` e só com `DEV_PORTS` | Nada do container fica visível na rede local | Sim (v0.2) |
@@ -687,4 +732,6 @@ código de terceiros.
 | O build de `AGENTS_REFRESH` refaz a imagem toda | O cache de build não existe mais: `docker builder prune` ou limpeza automática do Docker | Nada a corrigir: a imagem sai certa e os próximos builds voltam a usar o cache |
 | `/resume` mostra conversas de outros projetos | O projeto foi aberto em `/workspace` (pasta de sistema, `/` ou a home inteira), ou dois projetos usam o mesmo `--nome` | Abra pelo caminho do host ou com um `--nome` só dele |
 | A memória ou as conversas de um projeto sumiram | O projeto foi aberto de outro jeito (outro caminho, ou com/sem `--nome`): o Claude procura em outra pasta | Reabra do jeito de antes, ou [migre as memórias](docs/claude-code/migrar-memorias.md); conversas: `claude --resume <id>` funciona de qualquer pasta |
+| `Read-only file system` em `/pastas/...` | Pasta extra entra só leitura (proposital) | `--pasta APELIDO:rw`, ou guarde com `:rw` |
+| `Pasta 'x': não há apelido guardado` | Sem `/`, o valor de `--pasta` é um apelido, e as guardadas são por `--nome` | Caminho: `./x`; apelidos do projeto: `dd-NOME --pastas` |
 | `dev-docker-<nome>: command not found` | `~/.local/bin` fora do `PATH`, ou o atalho foi criado noutra máquina | Passo 3 da instalação no README; recrie com `dev-docker --atalho <nome> <pasta>` |

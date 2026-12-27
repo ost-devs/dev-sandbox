@@ -18,12 +18,13 @@ costs more (silent workarounds, tokens, errors) than disk
 
 ## How it works
 - `dev-docker` (bash, runs on the HOST, symlinked from `~/.local/bin`):
-  1. Parses `--nome NOME`, `--atalho NOME [path]` (writes `~/.local/bin/dev-docker-NOME` plus symlink `dd-NOME`, skipped if a foreign `dd-NOME` exists; no bare `dd` alias, it would shadow coreutils `dd`), `--atalhos`.
+  1. Parses `--nome NOME`, `--atalho NOME [path]` (writes `~/.local/bin/dev-docker-NOME` plus symlink `dd-NOME`, skipped if a foreign `dd-NOME` exists; no bare `dd` alias, it would shadow coreutils `dd`), `--atalhos`; `--pasta X[:rw]` (repeatable; X with `/`, `.` or `~` is a path, else an alias saved per `--nome` in `~/.config/dev-sandbox/pastas/NOME` as `alias<TAB>path<TAB>ro|rw`), `--guardar-pasta`, `--esquecer-pasta`, `--pastas`. Shortcuts stay project-only on purpose: extras are opt-in per run (user's choice).
   2. Mount path = host path. `/workspace` for system dirs and for `/` or `$HOME` (asks `sim` first). `/NOME` with `--nome`.
-  3. Unless `DEV_GIT_RW=1`: `.git/hooks` and `.git/config` bind-mounted read-only for repos up to 2 levels below the mount, plus their submodules (`.git/modules/*`).
+  3. Unless `DEV_GIT_RW=1`: `.git/hooks` and `.git/config` bind-mounted read-only for repos up to 2 levels below the mount, plus their submodules (`.git/modules/*`). Same for `:rw` extra folders; read-only extras need none.
+  3b. Extra folders at `/pastas/<alias or basename>`, read-only by default; refuses `/`, `$HOME` and its ancestors, commas, two extras on one destination, and a project mounted at `/pastas`.
   4. `DEV_PORTS="5173 8090:8080"` → `-p 127.0.0.1:host:container`. None by default.
   5. `sudo docker run -it --rm --cap-drop ALL --security-opt no-new-privileges --user UID:GID`.
-  6. On exit: lists host-run files changed during the session (ctime vs a marker), keeps the container's exit code.
+  6. On exit: lists host-run files changed during the session (ctime vs a marker) in the project and in `:rw` extras, keeps the container's exit code.
 - Mounts, outer before inner (order matters): project → `~/.cache/dev-sandbox/home` as `$HOME=/tmp/dev-home` → real host `~/.gemini`, `~/.claude`, `~/.codex` over it → `~/.cache/dev-sandbox/cargo` as `/usr/local/cargo/registry`.
 - Env set by the script: `HOME`, `DEV_SANDBOX=1`, `DEV_SANDBOX_NAME`, `DEV_SANDBOX_PORTS`, `CLAUDE_CODE_TMPDIR=/tmp/dev-home/.cache/claude-tmp`.
 - `Dockerfile`: debian trixie-slim; apt tools; uv; Node 22 + pnpm/yarn/typescript/tsx; Rust stable + llvm-tools, prebuilt `cargo llvm-cov`/`cargo mutants` (`/usr/local/cargo` world-writable); Chromium (`--no-sandbox` via `/etc/chromium.d`) + Tauri v2 libs; optional `WITH_GO`/`WITH_JAVA`/`WITH_RUST_NIGHTLY` (nightly + llvm-tools, miri, rust-src); gitignored `local/extra.sh` run as root before the agents layer (personal tools, same lines as the cloud setup field); agents in the last layers (`AGENTS_REFRESH` rebuilds only them while the build cache exists; verify with `which claude`, not the build log); `DISABLE_AUTOUPDATER=1`; `chmod 755 /root` + `a+rX /root/.local` (agents installed as root, run as the host UID); `HOME=/tmp/dev-home` (1777).

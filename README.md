@@ -107,6 +107,7 @@ Cuidados, como corrigir e o efeito na memória do Claude: [atalhos](DOCUMENTACAO
 
 | Quero... | Como |
 |---|---|
+| Abrir outra pasta junto com o projeto | `dd-meu-site --pasta ~/libs/outra` (só leitura; `:rw` no fim para escrever). Guardar com apelido: `dd-meu-site --guardar-pasta outra ~/libs/outra` ([pastas extras](DOCUMENTACAO.md#pastas-extras)) |
 | Abrir o site no navegador do host | `DEV_PORTS="5173" dev-docker` e o servidor em `0.0.0.0` ([guia](docs/guias/portas-e-sessoes-paralelas.md)) |
 | Outro terminal no mesmo container | `sudo docker exec -it <nome-mostrado-ao-iniciar> bash` |
 | Dois agentes no mesmo projeto | `claude --worktree <nome>` ([guia](docs/guias/portas-e-sessoes-paralelas.md#dois-agentes-no-mesmo-projeto)) |

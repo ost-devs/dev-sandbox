@@ -21,6 +21,11 @@ oficial.
   (`curl ... | WITH_RUST_NIGHTLY=1 bash`; a nuvem só traz o stable,
   [guia](docs/guias/nuvem.md#1-setup-script)); o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
+- **Mais pastas no mesmo container:** `--pasta CAMINHO` monta outra pasta em `/pastas/<nome>`, só leitura
+  (`:rw` no fim libera escrita, com a proteção do `.git` e o relatório de saída). O projeto, o `--nome` e a
+  memória do Claude não mudam, e o atalho continua abrindo só o projeto. Pastas guardadas com apelido por projeto:
+  `dd-NOME --guardar-pasta APELIDO CAMINHO`, depois `dd-NOME --pasta APELIDO`; `--pastas` lista,
+  `--esquecer-pasta` apaga ([guia](DOCUMENTACAO.md#pastas-extras)). Testado com `docker` simulado; falta testar no host.
 - **Outra conta do Claude ao mesmo tempo:** `paralelo dev-docker` (ou `paralelo dd-NOME`) abre o container com a
   outra conta, e só a conta muda: conversas, memórias, skills e settings são as do `~/.claude`, então dá para
   continuar com `claude --continue` uma tarefa que bateu no limite (o Claude pede para copiar a conversa para a

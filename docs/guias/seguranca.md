@@ -59,6 +59,11 @@ Uma única linha num hook é suficiente para ler a sua `~/.ssh`. Por isso:
   relatório de saída (abaixo). É um bom exemplo
   de como esta lista nunca está completa: a primeira versão da proteção
   supunha "uma pasta = um repositório", e a brecha só apareceu num caso real.
+- **Pastas extras (`--pasta`, v0.5).** Entram só leitura: o agente não muda
+  nada nelas, nem o `.git`. Com `:rw`, a pasta vira uma ponte igual ao projeto
+  (tudo nela pode ser mudado), e o `dev-docker` aplica a ela a mesma proteção
+  do `.git` e o mesmo relatório de saída. Use `:rw` só quando o agente
+  precisa escrever lá ([pastas extras](../../DOCUMENTACAO.md#pastas-extras)).
 - Hooks **versionados** (`.husky/` etc.) e os outros arquivos da tabela estão
   no código do projeto, então a proteção acima não vale para eles. Ao sair do
   container, o `dev-docker` lista os arquivos da tabela que mudaram na sessão,
