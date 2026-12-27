@@ -31,4 +31,7 @@ O `strace` e o Xvfb funcionam com `--cap-drop ALL` e `no-new-privileges`. O Xvfb
 `/tmp/.X11-unix` deveria ser o root; um programa GTK conectou mesmo assim.
 
 ## O que mudou no dev-sandbox
-`Dockerfile`, `nuvem/setup.sh` e `sandbox/AGENTS.md` (precisa de rebuild). Falta testar uma janela real do Tauri.
+`Dockerfile`, `nuvem/setup.sh` e `sandbox/AGENTS.md` (precisa de rebuild).
+
+Conferido na imagem reconstruída em 2026-12-27: Node 24.24.0 com npm 11.21.3, `pdftotext`, `strace`, fontes, e a
+janela de um app Tauri v2 mínimo aberta com `xvfb-run` e capturada em imagem.
