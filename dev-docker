@@ -15,7 +15,8 @@ set -euo pipefail
 #                 onde o terminal está; mostra a pasta e pede confirmação
 #   --pasta X     monta mais uma pasta em /pastas/<nome>, só leitura (X:rw libera escrita).
 #                 X é um caminho (com / ou começando por . ou ~) ou o apelido de uma
-#                 pasta guardada no projeto NOME. Repita para montar várias.
+#                 pasta guardada no projeto NOME. Várias: --pasta a b c (até a
+#                 próxima opção; o caminho do projeto vai antes do --pasta).
 #                 O atalho continua abrindo só o projeto: dd-NOME --pasta APELIDO
 #
 # Variáveis opcionais (detalhes em docs/guias/portas-e-sessoes-paralelas.md):
@@ -42,16 +43,25 @@ while [ $# -gt 0 ]; do
       if [ "$1" = "--nome" ]; then NOME="$2"; else ATALHO="$2"; fi
       shift 2 ;;
     --atalhos) LISTAR=1; shift ;;
-    --pasta|--esquecer-pasta)
+    --pasta)
+      # Pega todos os valores até a próxima opção: --pasta a b c
+      [ $# -ge 2 ] && [[ "$2" != -* ]] || { echo "--pasta precisa de um valor (ex.: --pasta docs ~/libs/x)." >&2; exit 1; }
+      shift
+      while [ $# -gt 0 ] && [[ "$1" != -* ]]; do PASTAS+=("$1"); shift; done ;;
+    --esquecer-pasta)
       [ $# -ge 2 ] || { echo "$1 precisa de um valor (ex.: $1 docs)." >&2; exit 1; }
-      if [ "$1" = "--pasta" ]; then PASTAS+=("$2"); else ESQUECER="$2"; fi
-      shift 2 ;;
+      ESQUECER="$2"; shift 2 ;;
     --guardar-pasta)
       [ $# -ge 3 ] || { echo "Uso: --guardar-pasta APELIDO CAMINHO[:rw]" >&2; exit 1; }
       GUARDAR="$2"; GUARDAR_SPEC="$3"; shift 3 ;;
     --pastas)  LISTAR_PASTAS=1; shift ;;
     -*)       echo "Opção desconhecida: $1" >&2; exit 1 ;;
-    *)        ARG_PATH="$1"; shift ;;
+    *)
+      # Um segundo caminho trocaria o projeto em silêncio (o atalho já passa um).
+      if [ -n "$ARG_PATH" ]; then
+        echo "Dois caminhos de projeto: '$ARG_PATH' e '$1'. Pastas extras vão depois de --pasta." >&2; exit 1
+      fi
+      ARG_PATH="$1"; shift ;;
   esac
 done
 REPO_PATH="$(realpath "${ARG_PATH:-.}")"

@@ -217,7 +217,7 @@ lib ou uma documentação). Com `:rw` no fim, entram com escrita.
 
 ```bash
 dev-docker --nome meu-site --pasta ~/libs/design-system            # → /pastas/design-system, só leitura
-dd-meu-site --pasta ~/libs/design-system:rw --pasta ~/docs/api     # pelo atalho, várias, uma com escrita
+dd-meu-site --pasta ~/libs/design-system:rw ~/docs/api             # pelo atalho, várias, uma com escrita
 ```
 
 O atalho continua abrindo só o projeto; as pastas extras vão só quando você
@@ -227,7 +227,7 @@ no projeto:
 | Quero... | Como |
 |---|---|
 | Guardar | `dd-meu-site --guardar-pasta ds ~/libs/design-system` (com `:rw` no fim, guarda com escrita) |
-| Usar | `dd-meu-site --pasta ds` (→ `/pastas/ds`); várias: `--pasta ds --pasta api` |
+| Usar | `dd-meu-site --pasta ds` (→ `/pastas/ds`); várias: `--pasta ds api` |
 | Usar com escrita só desta vez | `dd-meu-site --pasta ds:rw` |
 | Ver as guardadas | `dd-meu-site --pastas` (todas de todos os projetos: `dev-docker --pastas`) |
 | Trocar o caminho | Guarde de novo com o mesmo apelido |
@@ -238,7 +238,10 @@ guardadas são por projeto, então pedem `--nome`. Elas ficam em
 `~/.config/dev-sandbox/pastas/meu-site`, uma por linha.
 
 Um valor com `/`, ou começando por `.` ou `~`, é caminho; sem isso, é apelido.
-Uma subpasta da pasta atual, como caminho, se escreve `./docs`.
+Uma subpasta da pasta atual, como caminho, se escreve `./docs`. O `--pasta`
+pega tudo até a próxima opção (`--algo`): sem o atalho, ponha o caminho do
+projeto antes dele (`dev-docker --nome meu-site ~/Projetos/meu-site --pasta ds api`).
+Um segundo caminho de projeto é recusado, em vez de trocar o projeto.
 
 **No Claude.** Ele lê `/pastas/...`, mas pede permissão por estar fora do
 projeto. Para trabalhar nela como no projeto: `claude --add-dir /pastas/ds`, ou
@@ -733,5 +736,6 @@ código de terceiros.
 | `/resume` mostra conversas de outros projetos | O projeto foi aberto em `/workspace` (pasta de sistema, `/` ou a home inteira), ou dois projetos usam o mesmo `--nome` | Abra pelo caminho do host ou com um `--nome` só dele |
 | A memória ou as conversas de um projeto sumiram | O projeto foi aberto de outro jeito (outro caminho, ou com/sem `--nome`): o Claude procura em outra pasta | Reabra do jeito de antes, ou [migre as memórias](docs/claude-code/migrar-memorias.md); conversas: `claude --resume <id>` funciona de qualquer pasta |
 | `Read-only file system` em `/pastas/...` | Pasta extra entra só leitura (proposital) | `--pasta APELIDO:rw`, ou guarde com `:rw` |
+| `Dois caminhos de projeto` | Um caminho fora do `--pasta`: pelo atalho, o projeto já vem nele | Ponha as pastas depois de `--pasta`: `dd-NOME --pasta a b` |
 | `Pasta 'x': não há apelido guardado` | Sem `/`, o valor de `--pasta` é um apelido, e as guardadas são por `--nome` | Caminho: `./x`; apelidos do projeto: `dd-NOME --pastas` |
 | `dev-docker-<nome>: command not found` | `~/.local/bin` fora do `PATH`, ou o atalho foi criado noutra máquina | Passo 3 da instalação no README; recrie com `dev-docker --atalho <nome> <pasta>` |
