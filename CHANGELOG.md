@@ -25,7 +25,7 @@ oficial.
   numa tela virtual) e fonte de emoji, na imagem e na nuvem
   ([aprendizado](docs/aprendizados/2026-12-triagem-imagem-pessoal-ou-nada.md)). Testado na imagem
   reconstruída, com a janela de um app Tauri v2 mínimo.
-  Depois entrou o `imagemagick`, para o agente capturar essa tela (precisa de mais um rebuild).
+  Depois entrou o `imagemagick`, para o agente capturar essa tela (também testado na imagem reconstruída).
 - **Node 24 no lugar do 22** na imagem: o 22 perde o suporte em 04/2027 e ainda traz o npm 10, que quebrou num
   `npm update`; o 24 traz o npm 11. Projetos com módulos nativos podem precisar de um `npm install` novo. A nuvem
   usa o Node da imagem dela (22, conferido em 11/2026). Precisa de rebuild.
