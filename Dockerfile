@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y \
     build-essential pkg-config cmake clang \
     libssl-dev libsqlite3-dev libpq-dev zlib1g-dev \
     jq unzip zip xz-utils tree ripgrep fd-find rsync file less patch bc time \
-    procps lsof iproute2 bind9-dnsutils netcat-openbsd \
-    sqlite3 tmux nano \
+    procps lsof strace iproute2 bind9-dnsutils netcat-openbsd \
+    sqlite3 tmux nano poppler-utils \
     python3 python3-pip python3-venv python-is-python3 \
     && ln -sf /usr/bin/fdfind /usr/local/bin/fd \
     && rm -rf /var/lib/apt/lists/*
@@ -47,8 +47,9 @@ RUN for repo in taiki-e/cargo-llvm-cov sourcefrog/cargo-mutants; do \
     done
 
 # ── Navegador headless (Chromium) + bibliotecas do Tauri v2 ──────
+# xvfb + xauth: tela virtual, `xvfb-run -a <app>` abre a janela sem monitor.
 RUN apt-get update && apt-get install -y \
-    chromium fonts-liberation libnss3 libatk-bridge2.0-0t64 libdrm2 \
+    chromium fonts-liberation fonts-noto-color-emoji xvfb xauth libnss3 libatk-bridge2.0-0t64 libdrm2 \
     libxkbcommon0 libgbm1 libasound2t64 \
     libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
     && rm -rf /var/lib/apt/lists/*

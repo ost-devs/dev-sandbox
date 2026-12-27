@@ -47,9 +47,13 @@ Depois, no navegador do host: `http://localhost:5173`.
 |---|---|
 | Site/front-end | `DEV_PORTS` + servidor em `0.0.0.0`, abrir no navegador do host |
 | O agente "ver" a tela | Ele mesmo usa Chromium headless/Playwright e tira screenshots, sem porta nenhuma |
-| Janela do Tauri (ou outro app desktop) | O container não tem tela. Veja as opções abaixo |
+| Janela do Tauri (ou outro app desktop) | O agente abre numa tela virtual (`xvfb-run`). Para **você** ver, veja as opções abaixo |
 
 ### App desktop (Tauri): as opções reais
+
+O agente consegue abrir o app sozinho, numa tela virtual que só existe dentro do
+container: `xvfb-run -a <comando>`. Serve para testar se a janela abre e fecha, sem
+expor a sua tela. Para você ver e usar a janela:
 
 1. **Rodar `tauri dev` no host, depois de revisar o diff.** É o mais prático:
    o agente programa e valida no container (`cargo check`, `cargo test`,

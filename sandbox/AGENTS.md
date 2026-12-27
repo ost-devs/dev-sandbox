@@ -12,4 +12,4 @@
 # Network and browser
 * Outbound internet works.
 * Browser tests work inside the container with headless Chromium at `/usr/bin/chromium`. Puppeteer already uses it; for Playwright, set `executablePath: '/usr/bin/chromium'` in the launch options instead of downloading browsers.
-* No display: GUI apps (e.g. a Tauri window) cannot open. Validate with `cargo check`/`cargo test`, builds, and headless tests.
+* No display: run GUI apps (e.g. a Tauri window) with `xvfb-run -a <cmd>`; the user cannot see the window.

@@ -21,6 +21,10 @@ oficial.
   (`curl ... | WITH_RUST_NIGHTLY=1 bash`; a nuvem só traz o stable,
   [guia](docs/guias/nuvem.md#1-setup-script)); o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
+- **Segunda triagem do `feedback.md`:** `poppler-utils` (PDF), `strace`, `xvfb` (o agente abre a janela do Tauri
+  numa tela virtual) e fonte de emoji, na imagem e na nuvem
+  ([aprendizado](docs/aprendizados/2026-12-triagem-imagem-pessoal-ou-nada.md)). Precisa de rebuild; falta testar uma
+  janela real do Tauri.
 - **Node 24 no lugar do 22** na imagem: o 22 perde o suporte em 04/2027 e ainda traz o npm 10, que quebrou num
   `npm update`; o 24 traz o npm 11. Projetos com módulos nativos podem precisar de um `npm install` novo. A nuvem
   usa o Node da imagem dela (22, conferido em 11/2026). Precisa de rebuild.

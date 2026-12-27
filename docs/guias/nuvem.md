@@ -52,7 +52,7 @@ guardado (cache), então só a primeira sessão espera, cerca de 1 minuto.
 
 ```bash
 #!/bin/bash
-# dev-sandbox (docs/guias/nuvem.md). Versão: 2026-11-23
+# dev-sandbox (docs/guias/nuvem.md). Versão: 2026-12-27
 curl -fsSL https://raw.githubusercontent.com/ost-devs/dev-sandbox/main/nuvem/setup.sh | bash
 ```
 
@@ -71,7 +71,7 @@ fixar uma versão. Para atualizar, você cola de novo.
 O que o script faz:
 
 - instala os pacotes do [`Dockerfile`](../../Dockerfile) que faltam na imagem
-  da nuvem (`fd`, `tree`, `rsync`, `sqlite3`, `dig`, bibliotecas do Tauri...);
+  da nuvem (`fd`, `tree`, `rsync`, `sqlite3`, `dig`, `strace`, `pdftotext`, `xvfb-run`, bibliotecas do Tauri...);
 - instala `typescript` e `tsx` globais;
 - instala as ferramentas de teste do Rust da imagem: `llvm-tools-preview`,
   `cargo llvm-cov` (cobertura) e `cargo mutants` (testes de mutação);
@@ -92,7 +92,7 @@ opção curta por `| WITH_RUST_NIGHTLY=1 bash`:
 
 ```bash
 #!/bin/bash
-# dev-sandbox (docs/guias/nuvem.md). Versão: 2026-12-10
+# dev-sandbox (docs/guias/nuvem.md). Versão: 2026-12-27
 curl -fsSL https://raw.githubusercontent.com/ost-devs/dev-sandbox/main/nuvem/setup.sh | WITH_RUST_NIGHTLY=1 bash
 ```
 

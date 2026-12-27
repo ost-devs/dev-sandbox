@@ -23,6 +23,7 @@ echo "== dev-sandbox nuvem: $(date -u +%FT%TZ) =="
 apt-get update -qq || true
 apt-get install -y -qq --no-install-recommends \
   openssh-client libpq-dev tree fd-find rsync iproute2 dnsutils sqlite3 time \
+  strace poppler-utils xvfb xauth fonts-noto-color-emoji \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
   || echo "AVISO: parte dos pacotes apt falhou"
 [ -e /usr/local/bin/fd ] || ln -s /usr/bin/fdfind /usr/local/bin/fd || true
@@ -70,7 +71,7 @@ cat > /root/.claude/CLAUDE.md <<'EOF'
 # Network, browser, services
 * Outbound access is limited to the environment's allowlist. If the proxy blocks a host, do not route around it; name the host in your final message.
 * Headless Chrome is preinstalled and Playwright and Puppeteer use it with no options. Only if a project pins its own Playwright version: set `executablePath: '/usr/bin/chromium'` instead of running `playwright install`.
-* No display: GUI apps (e.g. a Tauri window) cannot open. Validate with builds, `cargo check`/`cargo test`, and headless tests.
+* No display: run GUI apps (e.g. a Tauri window) with `xvfb-run -a <cmd>`; the user cannot see the window.
 * Docker, PostgreSQL and Redis are installed but stopped: `service docker start`, `service postgresql start`, `service redis-server start`.
 EOF
 
