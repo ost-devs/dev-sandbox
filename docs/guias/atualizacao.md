@@ -70,7 +70,7 @@ sudo docker build --pull --no-cache -t dev-sandbox .
   `apt-get install` antigo e nenhuma correção chega.
 
 Isso traz as correções de segurança do Debian, o Chromium, o git de dentro do
-container, o Rust stable, o Node 22 mais recente e o `uv`. O Chromium é o que
+container, o Rust stable, o Node 24 mais recente e o `uv`. O Chromium é o que
 mais pesa: o agente abre páginas da internet com ele.
 
 Leva bem mais tempo (dezenas de minutos) e baixa alguns GB.
@@ -78,8 +78,9 @@ Leva bem mais tempo (dezenas de minutos) e baixa alguns GB.
 **Cuidados:**
 - Se você usa Go, Java ou Rust nightly, repita os `--build-arg WITH_GO=1`, `WITH_JAVA=1` e `WITH_RUST_NIGHTLY=1`. O `local/extra.sh` entra sozinho.
   Sem eles, a imagem nova vem sem essas linguagens.
-- A versão **maior** do Node é fixa (`setup_22.x` no `Dockerfile`). Para
-  trocar de versão maior, edite essa linha.
+- A versão **maior** do Node é fixa (`setup_24.x` no `Dockerfile`). Para
+  trocar de versão maior, edite essa linha. As datas de fim de suporte estão no
+  [calendário do Node](https://github.com/nodejs/Release#release-schedule): o 24 vai até 04/2028.
 
 ### Guardar a versão anterior antes
 

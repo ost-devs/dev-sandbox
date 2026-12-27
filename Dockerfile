@@ -22,8 +22,8 @@ RUN apt-get update && apt-get install -y \
 # ── uv (Python moderno: venvs e pacotes em segundos) ─────────────
 RUN curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
 
-# ── Node.js 22 LTS + TypeScript ──────────────────────────────────
-RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+# ── Node.js 24 LTS + TypeScript ──────────────────────────────────
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g pnpm yarn typescript tsx \
     && rm -rf /var/lib/apt/lists/*

@@ -21,6 +21,9 @@ oficial.
   (`curl ... | WITH_RUST_NIGHTLY=1 bash`; a nuvem só traz o stable,
   [guia](docs/guias/nuvem.md#1-setup-script)); o `sandbox/AGENTS.md` avisa que não há credenciais de git de propósito
   ([aprendizado](docs/aprendizados/2026-12-falta-proposital-vira-pedido.md)). Precisa de rebuild.
+- **Node 24 no lugar do 22** na imagem: o 22 perde o suporte em 04/2027 e ainda traz o npm 10, que quebrou num
+  `npm update`; o 24 traz o npm 11. Projetos com módulos nativos podem precisar de um `npm install` novo. A nuvem
+  usa o Node da imagem dela (22, conferido em 11/2026). Precisa de rebuild.
 - **Mais pastas no mesmo container:** `--pasta CAMINHO` monta outra pasta em `/pastas/<nome>`, só leitura
   (`:rw` no fim libera escrita, com a proteção do `.git` e o relatório de saída). O projeto, o `--nome` e a
   memória do Claude não mudam, e o atalho continua abrindo só o projeto. Pastas guardadas com apelido por projeto:

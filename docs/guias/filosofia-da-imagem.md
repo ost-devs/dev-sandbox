@@ -11,7 +11,7 @@ custava caro de um jeito que não aparece:
 - Cada descoberta exige editar o `Dockerfile`, reconstruir e reabrir a sessão.
 
 Para um ambiente de **agentes de IA**, alguns GB a mais de imagem custam menos
-do que essa fricção. A v0.2 já vem com: Python + `uv`, Node 22 + pnpm/yarn/TS,
+do que essa fricção. A imagem já vem com: Python + `uv`, Node 24 + pnpm/yarn/TS,
 Rust + clippy/rustfmt + cobertura e testes de mutação, C/C++ (`clang`, `cmake`), Chromium headless, as
 bibliotecas do Tauri v2, e os utilitários que agentes usam sem pedir (`rsync`,
 `sqlite3`, `lsof`, `ip`, `dig`, `nc`, `tmux`, `bc`...). Ocupa cerca de 9 GB no
