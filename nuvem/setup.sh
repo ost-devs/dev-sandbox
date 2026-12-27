@@ -23,7 +23,7 @@ echo "== dev-sandbox nuvem: $(date -u +%FT%TZ) =="
 apt-get update -qq || true
 apt-get install -y -qq --no-install-recommends \
   openssh-client libpq-dev tree fd-find rsync iproute2 dnsutils sqlite3 time \
-  strace poppler-utils xvfb xauth fonts-noto-color-emoji \
+  strace poppler-utils xvfb xauth imagemagick fonts-noto-color-emoji \
   libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf \
   || echo "AVISO: parte dos pacotes apt falhou"
 [ -e /usr/local/bin/fd ] || ln -s /usr/bin/fdfind /usr/local/bin/fd || true

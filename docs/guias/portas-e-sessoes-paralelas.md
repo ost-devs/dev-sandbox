@@ -53,7 +53,8 @@ Depois, no navegador do host: `http://localhost:5173`.
 
 O agente consegue abrir o app sozinho, numa tela virtual que só existe dentro do
 container: `xvfb-run -a <comando>`. Serve para testar se a janela abre e fecha, sem
-expor a sua tela. Para você ver e usar a janela:
+expor a sua tela. Para o agente ver o resultado, `import -window root tela.png`
+(ImageMagick), rodado dentro do mesmo `xvfb-run`, salva a tela numa imagem. Para você ver e usar a janela:
 
 1. **Rodar `tauri dev` no host, depois de revisar o diff.** É o mais prático:
    o agente programa e valida no container (`cargo check`, `cargo test`,

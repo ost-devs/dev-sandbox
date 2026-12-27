@@ -35,3 +35,7 @@ O `strace` e o Xvfb funcionam com `--cap-drop ALL` e `no-new-privileges`. O Xvfb
 
 Conferido na imagem reconstruída em 2026-12-27: Node 24.24.0 com npm 11.21.3, `pdftotext`, `strace`, fontes, e a
 janela de um app Tauri v2 mínimo aberta com `xvfb-run` e capturada em imagem.
+
+A captura precisou de um script, porque a imagem não tinha com o que salvar a tela virtual. Por isso entrou também o
+`imagemagick` (10 MB; `import -window root tela.png`). Lição: teste a ferramenta nova até o resultado que o
+agente precisa ver, não só até ela abrir.
