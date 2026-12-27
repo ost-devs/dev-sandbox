@@ -71,7 +71,7 @@ cat > /root/.claude/CLAUDE.md <<'EOF'
 # Network, browser, services
 * Outbound access is limited to the environment's allowlist. If the proxy blocks a host, do not route around it; name the host in your final message.
 * Headless Chrome is preinstalled and Playwright and Puppeteer use it with no options. Only if a project pins its own Playwright version: set `executablePath: '/usr/bin/chromium'` instead of running `playwright install`.
-* No display: run GUI apps (e.g. a Tauri window) with `xvfb-run -a <cmd>`; the user cannot see the window.
+* No display: run GUI apps (e.g. a Tauri window) with `xvfb-run -a <cmd>`; the user cannot see the window. To see it yourself, run `import -window root <file>.png` inside the same `xvfb-run`.
 * Docker, PostgreSQL and Redis are installed but stopped: `service docker start`, `service postgresql start`, `service redis-server start`.
 EOF
 
