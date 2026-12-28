@@ -196,12 +196,16 @@ def install(kit, src, name, commit, mode):
     return r.stderr.strip()   # the installer's warnings (no npm)
 
 
-def same_as_source(kit, src, name, commit):
-    """A copy made by hand, equal to this version: safe to take over."""
-    folder = src.extract(name, commit) / name
-    dst = kit.skills_dir / name
-    return all(f == '.gitignore' or (folder / f).is_file() and (folder / f).read_bytes() == (dst / f).read_bytes()
-               for f in kit.files(name))
+def published(kit, src, name):
+    """A copy made by hand, equal to some version of the source: safe to take over. Compares blob ids, so no
+    file is downloaded."""
+    dst, prefix = kit.skills_dir / name, f'{FOLDER}/{name}/'
+    mine = {(f, src.git('hash-object', '--no-filters', str(dst / f)).strip()) for f in kit.files(name) if f != '.gitignore'}
+    for c in src.git('log', '--format=%H', 'HEAD', *src.paths(name)).split():
+        lines = src.git('ls-tree', '-r', c, prefix).splitlines()
+        if mine <= {(path.removeprefix(prefix), meta.split()[2]) for meta, path in (l.split('\t') for l in lines)}:
+            return True
+    return False
 
 
 def add(kit, names, mode, force, hook):
@@ -225,8 +229,8 @@ def add(kit, names, mode, force, hook):
                 continue
             if dst.is_symlink():
                 sys.exit(f'{dst} is a link; nothing changed')
-            if not (force or (dst / '.instalada-por-install-skill').exists() or same_as_source(kit, src, n, new[n])):
-                sys.exit(f'{dst} exists and differs from the source; nothing changed (--force replaces it)')
+            if not (force or (dst / '.instalada-por-install-skill').exists() or published(kit, src, n)):
+                sys.exit(f'{dst} exists and is no version of the source; nothing changed (--force replaces it)')
         for n in wanted:
             if n in kit.skills:
                 print(f'ok       {n} already installed (update {n} to update it)')

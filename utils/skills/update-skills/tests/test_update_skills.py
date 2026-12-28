@@ -151,8 +151,10 @@ class Case(unittest.TestCase):
         (d / 'SKILL.md').write_text('someone else')
         self.assertIn('nothing changed', self.add('mirrors', code=1))
         self.assertFalse((self.proj / '.claude/dev-sandbox-skills.json').exists())
-        (d / 'SKILL.md').write_text('one')   # copied by hand from the same version
+        (d / 'SKILL.md').write_text('one')   # copied by hand, from a version that is no longer the newest
+        self.commit({'mirrors/SKILL.md': 'two'}, 'second')
         self.add('mirrors')
+        self.assertEqual(self.installed(), 'two')
 
     def test_dependency_and_missing_folder(self):
         self.add('estudar')

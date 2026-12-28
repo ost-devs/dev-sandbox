@@ -31,8 +31,9 @@ skills, na mesma versão.
 Para instalar em todos os seus projetos (`~/.claude`), acrescente `--global`
 no fim do comando.
 
-Se já existir uma skill com o mesmo nome e conteúdo diferente, nada muda: ele
-avisa, e `--force` substitui.
+Se a skill já estava lá, copiada à mão de qualquer versão do dev-sandbox, ela é
+atualizada. Se o conteúdo não é de nenhuma versão (você editou, ou é outra skill
+com o mesmo nome), nada muda: ele avisa, e `--force` substitui.
 
 ## 2. Escolher o modo de cada skill
 
@@ -82,7 +83,7 @@ substituída.
 |---|---|---|
 | Nunca aparece aviso de versão nova | O hook não mostra erros (sem internet, por exemplo) | `/update-skills status` mostra a última consulta; `/update-skills check` consulta agora |
 | `kept ... changed here` | Arquivos da skill mudaram no projeto | Veja com `diff`; `--force` descarta a sua mudança |
-| `exists and differs from the source` | Já havia uma skill com esse nome | Confira se é sua. `--force` substitui |
+| `exists and is no version of the source` | Já havia uma skill com esse nome, sua ou editada | Confira se é sua. `--force` substitui |
 | A `mirrors` não captura artigos num projeto recém-clonado | O `node_modules` dela não vai para o git | `npm ci --prefix .claude/skills/mirrors --ignore-scripts` |
 
 ## Por que não um plugin
