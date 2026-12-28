@@ -28,7 +28,8 @@ and record their commit in .mirror-commit. Run anywhere inside the repository:
   fetch_mirrors.py --stale name [folder]     markdown files citing pages of a "pages" or "web" mirror changed
                                              since the file's last commit (default folder: the repository)
   fetch_mirrors.py --hook | --no-hook        add to (or take from) .claude/settings.json a SessionStart hook that
-                                             runs a plain fetch in the background when a session starts
+                                             runs a plain fetch in the background when a session starts; the
+                                             first run in a project adds it, --no-hook keeps it off for good
 
 A target is a mirror (`zed`; a set = all its members) or one member of a set (`cm6/view`). A url with
 `{member}` makes a set; a url ending in llms.txt makes a "pages" mirror: the .md pages that index links,
@@ -392,6 +393,39 @@ def hook_command():
     return f'cd "$CLAUDE_PROJECT_DIR" && python3 "{here}" >/dev/null 2>&1 || true'
 
 
+def is_hook(h):
+    return 'fetch_mirrors.py' in h.get('command', '')
+
+
+def has_hook():
+    """In the project's settings, the personal ones of this project, or the user's for all projects."""
+    for path in (ROOT / '.claude/settings.json', ROOT / '.claude/settings.local.json',
+                 pathlib.Path.home() / '.claude/settings.json'):
+        try:
+            groups = json.loads(path.read_text()).get('hooks', {}).get('SessionStart', [])
+        except (OSError, ValueError):
+            continue
+        if any(is_hook(h) for g in groups for h in g.get('hooks', [])):
+            return True
+    return False
+
+
+def first_run(data):
+    """The first run in a project turns the hook on and says so. "hook" in the manifest records that it was
+    decided, so a hook the user removed (--no-hook or by hand) never comes back by itself."""
+    if 'hook' in data or has_hook() or ROOT.resolve() == pathlib.Path.home().resolve():
+        return
+    try:
+        set_hook(True)
+    except (SystemExit, OSError) as err:   # a broken settings.json must not stop the command asked for
+        print(f'warning  automatic updates not turned on: {err}')
+        return
+    data['hook'] = True
+    save(data)
+    print('NOTICE   mirrors now update by themselves, in the background, when a Claude session starts here.\n'
+          f'         To turn it off: python3 "{os.path.abspath(__file__)}" --no-hook')
+
+
 def set_hook(on):
     path = ROOT / '.claude' / 'settings.json'
     try:
@@ -399,7 +433,7 @@ def set_hook(on):
     except ValueError as err:
         sys.exit(f'{path}: not valid JSON ({err}); nothing changed')
     groups = settings.setdefault('hooks', {}).setdefault('SessionStart', [])
-    ours = lambda h: 'fetch_mirrors.py' in h.get('command', '')
+    ours = is_hook
     if on and any(ours(h) for g in groups for h in g.get('hooks', [])):
         print('ok       the hook is already in .claude/settings.json')
         return 0
@@ -449,9 +483,12 @@ def main():
     p.add_argument('--license', nargs='+', default=[], metavar='ID', help='with --add: SPDX ids, e.g. MIT')
     p.add_argument('targets', nargs='*')
     a = p.parse_args()
-    if a.hook or a.no_hook:
-        return set_hook(a.hook)
     data = load()
+    if a.hook or a.no_hook:
+        set_hook(a.hook)
+        data['hook'] = a.hook
+        return save(data)
+    first_run(data)
 
     if a.list:
         for label, entry, url, dst, mirror in targets(data, a.targets):

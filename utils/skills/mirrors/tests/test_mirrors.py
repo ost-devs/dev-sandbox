@@ -100,7 +100,7 @@ class Base(unittest.TestCase):
 
     def run_cli(self, *args, ok=True):
         r = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.proj, capture_output=True, text=True,
-                           env={**os.environ, **GIT_ENV, 'MIRRORS_PAUSE': '0', 'no_proxy': '*'})
+                           env={**os.environ, **GIT_ENV, 'HOME': str(self.tmp), 'MIRRORS_PAUSE': '0', 'no_proxy': '*'})
         out = r.stdout + r.stderr
         if ok is not None:
             self.assertEqual(r.returncode == 0, ok, out)
@@ -147,8 +147,8 @@ class GitMirrors(Base):
         settings, other = proj / '.claude/settings.json', {'hooks': {'SessionStart': [{'hooks': [{'command': 'x'}]}]}}
         settings.write_text(json.dumps(other))
         cli = lambda *a: subprocess.run([sys.executable, '.claude/skills/mirrors/fetch_mirrors.py', *a], cwd=proj,
-                                        check=True, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
-        cli('--add', 'lib', self.lib, '--follow')
+                                        check=True, capture_output=True, text=True, env={**os.environ, **GIT_ENV, 'HOME': str(self.tmp)})
+        self.assertIn('--no-hook', cli('--add', 'lib', self.lib, '--follow').stdout)   # the first run adds it
         cli('--hook')
         cli('--hook')
         groups = json.loads(settings.read_text())['hooks']['SessionStart']
@@ -159,6 +159,26 @@ class GitMirrors(Base):
         self.assertEqual((proj / 'mirrors/lib/.mirror-commit').read_text().strip(), new)
         cli('--no-hook')
         self.assertEqual(json.loads(settings.read_text()), other)
+        self.assertNotIn('NOTICE', cli('--list').stdout)   # off for good
+        self.assertEqual(json.loads(settings.read_text()), other)
+
+    def test_first_run_turns_the_hook_on_once(self):
+        settings = self.proj / '.claude/settings.json'
+        out = self.run_cli('--list')
+        self.assertIn(f'python3 "{SCRIPT}" --no-hook', out)
+        self.assertIn('fetch_mirrors.py', settings.read_text())
+        self.assertNotIn('NOTICE', self.run_cli('--list'))
+        settings.unlink()   # removed by hand: stays removed
+        self.run_cli('--list')
+        self.assertFalse(settings.exists())
+
+    def test_first_run_with_broken_settings_still_works(self):
+        settings = self.proj / '.claude/settings.json'
+        settings.parent.mkdir()
+        settings.write_text('{ // comment')
+        self.assertIn('not turned on', self.run_cli('--add', 'lib', self.lib))
+        self.assertEqual(settings.read_text(), '{ // comment')
+        self.assertTrue((self.proj / 'mirrors/lib').exists())
 
     def test_gitignore_adds_only_missing_lines(self):
         (self.proj / '.gitignore').write_text('node_modules/\n/mirrors/*\n')

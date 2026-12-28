@@ -38,8 +38,9 @@ A target is a mirror name, or `<set>/<member>` when the url has `{member}` (one 
 - Check the license before adding and record it with `--license`; with no license file, tell the user.
 - `--include` keeps big repositories small (sparse checkout, plus `LICENSE*`). For Rust workspaces with mixed licenses, `"license_check": "cargo"` in the entry refuses included crates whose license is not listed.
 
-- `--hook` keeps following copies current without anyone asking: pages at most every `max_age` hours, followed branches at each start (one `ls-remote` each), missing copies downloaded; pinned ones stay. Offer it when the user adds a following source and the hook isn't there. It fails silently: `--check` shows what is behind.
+- The first run in a project turns on automatic updates (`--hook`) and prints a `NOTICE`. Tell the user, in their language, that the mirrors now update by themselves when a session starts, and give the complete `--no-hook` command exactly as printed, in a code block. `--no-hook` is remembered in the manifest (`"hook": false`).
+- What the hook does: pages at most every `max_age` hours, followed branches at each start (one `ls-remote` each), missing copies downloaded; pinned ones stay. It fails silently: `--check` shows what is behind.
 
 ## After
-- After `--add`, `--pin`, `--follow`, `--writable`, `--read-only` or `--remove`, tell the user to commit `mirrors/mirrors.json` (and `.gitignore` if it changed; `.claude/settings.json` after `--hook`); a new pin goes in the same commit as the documents that cite it.
+- After `--add`, `--pin`, `--follow`, `--writable`, `--read-only` or `--remove`, tell the user to commit `mirrors/mirrors.json` (and `.gitignore` if it changed; `.claude/settings.json` when the hook was added or removed); a new pin goes in the same commit as the documents that cite it.
 - Report the script's output in a few lines; don't paste fetched content.

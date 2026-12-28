@@ -119,7 +119,7 @@ versão. Assim cada commit do projeto diz qual versão das fontes ele cita.
 |---|---|---|
 | Baixar tudo que está no `mirrors.json` (clonou o projeto em outra máquina) | `/mirrors` | `...` |
 | Saber o que está faltando ou velho | `/mirrors check` | `... --check` |
-| Atualizar sozinho quando uma sessão abre | `/mirrors hook` (desligar: "tire o hook da mirrors") | `... --hook` (desligar: `--no-hook`) |
+| Desligar a atualização automática (ela se liga no primeiro uso) | "desligue a atualização automática da mirrors" | `... --no-hook` (religar: `--hook`) |
 | Subir uma cópia fixa para a versão mais nova | `/mirrors pin rust-book` | `... --pin rust-book` |
 | Cópia que você pode editar (grifar, anotar no Obsidian) | "capture este artigo como testes, editável: <url>" | `... --add testes <url> --web --writable` |
 | Tirar uma cópia | `/mirrors remove rust-book` | `... --remove rust-book` |
@@ -132,9 +132,19 @@ queria a versão publicada, ele mostra o comando para fixá-la.
 
 ### Atualizar sem precisar lembrar
 
-`/mirrors hook` põe um hook no `.claude/settings.json` do projeto. Toda vez que
-uma sessão do Claude abre, ele atualiza os espelhos em segundo plano, sem
-atrasar a conversa:
+No primeiro uso da skill num projeto, ela põe um hook no
+`.claude/settings.json` e avisa. Toda vez que uma sessão do Claude abre, ele
+atualiza os espelhos em segundo plano, sem atrasar a conversa.
+
+Para desligar, rode na pasta do projeto o comando que aparece no aviso. Com a
+skill instalada em `~/.claude`, é este:
+
+```bash
+python3 ~/.claude/skills/mirrors/fetch_mirrors.py --no-hook
+```
+
+A escolha fica no `mirrors.json`, e o hook não volta sozinho. Para religar, use
+`--hook`. O que ele faz com cada tipo de cópia:
 
 | Tipo de cópia | O que o hook faz |
 |---|---|
