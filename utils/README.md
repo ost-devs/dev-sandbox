@@ -5,4 +5,4 @@ fora do container, em qualquer repositório.
 
 | Pasta | O que tem | Como instalar |
 |---|---|---|
-| [`skills/`](./skills/README.md) | Skills: `montar-consultor`, `estudar`, `mirrors`, `token-economy`, `share-memories` | [Instalar](./skills/README.md#instalar) |
+| [`skills/`](./skills/README.md) | Skills: `montar-consultor`, `estudar`, `mirrors`, `token-economy`, `share-memories`, `update-skills` | [Instalar](./skills/README.md#instalar) |

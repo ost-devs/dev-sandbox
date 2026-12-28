@@ -10,8 +10,14 @@ fora do container, em qualquer repositório.
 | [`mirrors`](./mirrors/SKILL.md) | Guardar cópias somente leitura de repositórios de fora (docs, código de referência) | [Guia](../../docs/claude-code/mirrors.md) |
 | [`token-economy`](./token-economy/SKILL.md) | Chegar ao mesmo resultado gastando menos tokens: evitar trabalho repetido, medir antes de dividir, sem cortar o que garante a qualidade | [Guia](../../docs/claude-code/economia-de-tokens.md) |
 | [`share-memories`](./share-memories/SKILL.md) | Levar memórias para um grupo de projetos (todos, uma lista, uma categoria) e mantê-las sincronizadas. Instala os próprios hooks (`/share-memories install`) | [Guia](../../docs/claude-code/compartilhar-memorias.md) |
+| [`update-skills`](./update-skills/SKILL.md) | Instalar estas skills num projeto, cada uma numa versão registrada, e atualizá-las: perguntando antes, sozinha, ou ficando fixa | [Guia](../../docs/claude-code/atualizar-skills.md) |
 
 ## Instalar
+
+| Você quer | Use |
+|---|---|
+| Instalar num projeto sem clonar o dev-sandbox, saber a versão e receber as novas | [`update-skills`](../../docs/claude-code/atualizar-skills.md): um comando `curl` |
+| Instalar a partir do seu clone, com o que está nele agora | `install-skill.sh`, abaixo |
 
 Cada pasta aqui é a bancada da skill: o que o Claude usa e,
 junto, o que serve para desenvolvê-la (testes, evals, resultados, README).

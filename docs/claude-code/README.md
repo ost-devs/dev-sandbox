@@ -8,6 +8,7 @@ proveito dele. Valem também, em boa parte, fora do Docker.
 | [Um consultor do projeto](./consultor-do-projeto.md) | Por que uma conversa nova pode já começar sabendo o projeto, e quais peças fazem isso (introdução) |
 | [Montar o consultor](./montar-consultor.md) | Como montar o consultor em qualquer projeto, passo a passo, com a skill `/montar-consultor` |
 | [Espelhar repositórios de fora](./mirrors.md) | Como deixar outros repositórios em `mirrors/` para o Claude ler, fixos numa versão ou sempre atualizados, com a skill `/mirrors` |
+| [Instalar e atualizar as skills](./atualizar-skills.md) | Como levar as skills do dev-sandbox para um projeto, receber versões novas (perguntando ou sozinha) e voltar atrás, com a skill `/update-skills` |
 | [Base de conhecimento sob demanda](./base-de-conhecimento.md) | Como manter a documentação oficial local e saber quais artigos conferir quando ela muda |
 | [Capturar artigos da web](./mirrors-de-artigos.md) | Como guardar um artigo, uma lista ou uma cadeia de artigos em Markdown (Defuddle), sem repetir páginas, e quando atualizá-los |
 | [Calibração da `/estudar`](./estudar-calibracao.md) | O que a skill aprendeu escrevendo guias a partir de artigos, a confiabilidade de cada fonte, e como você a calibra |

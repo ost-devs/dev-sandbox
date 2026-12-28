@@ -64,6 +64,11 @@ oficial.
   `mirrors`. Rodar de novo atualiza; com `.claude/skills`, instala num repositório. Os guias deixam
   de ensinar `cp -r` da pasta inteira e o `npm ci` à parte.
 
+- [`/update-skills`](utils/skills/update-skills/SKILL.md): instala as skills num projeto com um comando `curl`,
+  sem clonar o dev-sandbox, e registra a versão de cada uma. Um hook procura versão nova uma vez por dia e, por
+  skill, pergunta antes (padrão), atualiza sozinho ou não mexe; mostra as diferenças, pula uma versão, volta para
+  uma anterior e não passa por cima do que você editou ([guia](docs/claude-code/atualizar-skills.md)).
+
 - [`/mirrors`](utils/skills/mirrors/SKILL.md) copia três tipos de fonte para `mirrors/`, só
   leitura e fora do git: repositórios git ([guia](docs/claude-code/mirrors.md)), sites de
   documentação com `llms.txt` ([guia](docs/claude-code/mirrors-de-sites.md)) e artigos da web em

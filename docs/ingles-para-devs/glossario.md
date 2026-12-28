@@ -13,6 +13,25 @@ Script que [instala uma skill pronta](../../utils/skills/README.md#instalar) no 
 | **skill** | *skíl* | habilidade | um conjunto de instruções (e scripts) que o Claude usa quando precisa |
 | **install-skill** | *ins-tól skíl* | instalar skill | o nome do script: `utils/skills/install-skill.sh mirrors` |
 
+## update-skills
+
+Skill que [instala e atualiza as skills num projeto](../claude-code/atualizar-skills.md).
+
+| Inglês | Pronúncia | Significa | Na skill |
+|---|---|---|---|
+| **update** | *âp-dêit* | atualizar | `update mirrors`: instala a versão mais nova |
+| **update-skills** | *âp-dêit skíls* | atualizar skills | o nome da skill: `/update-skills` |
+| **add** | *éd* | acrescentar | `add mirrors`: instala uma skill |
+| **check** | *tchék* | conferir | `check`: procura versão nova agora |
+| **diff** | *dif* | diferença | `diff mirrors`: mostra o que muda entre a sua versão e a nova |
+| **skip** | *skip* | pular | `skip mirrors`: não oferece mais esta versão, só as próximas |
+| **version** | *vâr-jon* | versão | `versions mirrors`: lista as versões que existem |
+| **pin** | *pin* | fixar (alfinete) | `pin mirrors 112ff6e`: volta para essa versão e fica nela |
+| **mode** | *môud* | modo | `mode mirrors auto`: como a skill se atualiza |
+| **ask** | *ésk* | perguntar | modo que pergunta antes de atualizar |
+| **auto** | *ó-tou* | automático | modo que atualiza sozinho e avisa |
+| **force** | *fórs* | forçar | `--force`: substitui mesmo o que você editou |
+
 ## Ambiente na nuvem
 
 Os campos que você preenche em claude.ai/code para [usar o dev-sandbox na nuvem](../guias/nuvem.md).

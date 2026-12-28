@@ -49,6 +49,9 @@ captura artigos da web ([detalhes](./mirrors-de-artigos.md#1-o-defuddle-vem-com-
 Os testes e o [README com as tabelas de uso](../../utils/skills/mirrors/README.md)
 ficam no dev-sandbox.
 
+Prefere instalar só num projeto, sem clonar o dev-sandbox, e ser avisado de
+versão nova? Veja [Instalar e atualizar as skills](./atualizar-skills.md).
+
 Para atualizar depois de um `git pull` no dev-sandbox, rode o mesmo comando
 de novo.
 
