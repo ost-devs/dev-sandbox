@@ -1,7 +1,7 @@
 ---
 name: mirrors
 description: Keeps read-only local copies of outside sources in mirrors/ at the repo root - git repositories (pinned or following a branch), documentation sites with llms.txt, and web articles captured as markdown with the articles they link to. Use when the user wants to mirror, capture, update or check an outside source, or when a task needs many files or pages of one and reading them locally beats fetching pages.
-argument-hint: "[add <name> <url> [--web] | check | pin <target>... [@version] | follow <target>... | writable <target>... | links <name> | remove <target>]"
+argument-hint: "[add <name> <url> [--web] | check | pin <target>... [@version] | follow <target>... | writable <target>... | links <name> | remove <target> | hook]"
 allowed-tools: Bash(python3 *fetch_mirrors.py*)
 ---
 
@@ -24,6 +24,7 @@ Run `python3 "${CLAUDE_SKILL_DIR}/fetch_mirrors.py" [args]` from anywhere inside
 --refresh [target...]                            fetch web articles again; pages now
 --max-age H [target...]                          skip pages checked less than H hours ago (overrides max_age)
 --stale <name> [folder]                          files citing pages changed since their last commit
+--hook | --no-hook                               fetch in the background at every session start (.claude/settings.json)
 ```
 
 A target is a mirror name, or `<set>/<member>` when the url has `{member}` (one repository per package). `--pin` or `--follow` on a member not listed yet adds it; on the set name, they apply to all members. With `--pin`, the last argument is the ref when it is not a target; a version with no tag fails.
@@ -37,6 +38,8 @@ A target is a mirror name, or `<set>/<member>` when the url has `{member}` (one 
 - Check the license before adding and record it with `--license`; with no license file, tell the user.
 - `--include` keeps big repositories small (sparse checkout, plus `LICENSE*`). For Rust workspaces with mixed licenses, `"license_check": "cargo"` in the entry refuses included crates whose license is not listed.
 
+- `--hook` keeps following copies current without anyone asking: pages at most every `max_age` hours, followed branches at each start (one `ls-remote` each), missing copies downloaded; pinned ones stay. Offer it when the user adds a following source and the hook isn't there. It fails silently: `--check` shows what is behind.
+
 ## After
-- After `--add`, `--pin`, `--follow`, `--writable`, `--read-only` or `--remove`, tell the user to commit `mirrors/mirrors.json` (and `.gitignore` if it changed); a new pin goes in the same commit as the documents that cite it.
+- After `--add`, `--pin`, `--follow`, `--writable`, `--read-only` or `--remove`, tell the user to commit `mirrors/mirrors.json` (and `.gitignore` if it changed; `.claude/settings.json` after `--hook`); a new pin goes in the same commit as the documents that cite it.
 - Report the script's output in a few lines; don't paste fetched content.

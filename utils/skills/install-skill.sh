@@ -45,8 +45,8 @@ if [ -f "$NOVA/package.json" ]; then
   if command -v npm >/dev/null; then
     echo "Instalando as dependências da skill (npm ci)..."
     npm ci --prefix "$NOVA" --ignore-scripts --no-audit --no-fund --update-notifier=false --loglevel=error
-    # Instalada num repositório (.claude/skills), o node_modules não vai pro git.
-    echo "node_modules/" > "$NOVA/.gitignore"
+    # Instalada num repositório (.claude/skills), nada disso vai pro git.
+    printf 'node_modules/\n__pycache__/\n' > "$NOVA/.gitignore"
   else
     echo "Aviso: sem npm (Node.js), a parte da skill que usa $(sed -n 's/.*"\([a-z@][^"]*\)": *"[0-9].*/\1/p' "$NOVA/package.json" | tr '\n' ' ')não vai funcionar." >&2
     echo "       Instale o Node.js e rode este comando de novo." >&2

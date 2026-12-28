@@ -41,6 +41,7 @@ Instalar: `utils/skills/install-skill.sh mirrors` ([como](../README.md#instalar)
 |---|---|---|
 | Baixar tudo (depois de clonar o projeto) | `/mirrors` | `...` |
 | Ver o que falta ou está velho | `/mirrors check` | `... --check` |
+| Atualizar sozinho quando uma sessão abre | `/mirrors hook` (desligar: "tire o hook da mirrors") | `... --hook` (desligar: `--no-hook`) |
 | Saber quais textos citam páginas que mudaram | "quais docs citam páginas que mudaram em claude-code-docs?" | `... --stale claude-code-docs docs/` |
 | Cópia que você pode editar (grifar, anotar no Obsidian) | "capture este artigo como testes, editável: <url>" | `... --add testes <url> --web --writable` |
 | Tirar um espelho | `/mirrors remove rust-book` | `... --remove rust-book` |

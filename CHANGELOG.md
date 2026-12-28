@@ -73,7 +73,9 @@ oficial.
   - Cria as linhas do `.gitignore` mesmo antes do `git init`.
   - `--stale` aponta os guias que citam páginas que mudaram; `--max-age` evita baixar de novo a
     cada busca; ao espelhar um site, avisa se a documentação está num repositório git.
-  - 15 testes sem internet, e uma rule que manda rodá-los a cada mudança.
+  - `/mirrors hook` atualiza os espelhos em segundo plano quando uma sessão abre
+    ([guia](docs/claude-code/mirrors.md#atualizar-sem-precisar-lembrar)). Ligado também neste repositório.
+  - Testes sem internet, e uma rule que manda rodá-los a cada mudança.
 - [`/estudar`](utils/skills/estudar/SKILL.md): transforma artigos em guias do projeto. Captura,
   deixa você escolher o que seguir, confere números e versões na fonte oficial, mostra o plano e
   só então escreve. Aprende com cada estudo e com as suas correções

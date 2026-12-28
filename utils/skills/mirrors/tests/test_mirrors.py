@@ -139,6 +139,27 @@ class GitMirrors(Base):
         self.run_cli('--list')
         self.assertEqual((self.proj / '.gitignore').read_text().count('/mirrors/*'), 1)
 
+    def test_hook_runs_from_settings_and_leaves_the_rest(self):
+        """The skill inside a project whose path has a space: the command in settings.json fetches."""
+        proj = self.tmp / 'my proj'
+        shutil.copytree(SKILL, proj / '.claude/skills/mirrors', ignore=shutil.ignore_patterns('node_modules', 'tests'))
+        git('init', '-q', cwd=proj)
+        settings, other = proj / '.claude/settings.json', {'hooks': {'SessionStart': [{'hooks': [{'command': 'x'}]}]}}
+        settings.write_text(json.dumps(other))
+        cli = lambda *a: subprocess.run([sys.executable, '.claude/skills/mirrors/fetch_mirrors.py', *a], cwd=proj,
+                                        check=True, capture_output=True, text=True, env={**os.environ, **GIT_ENV})
+        cli('--add', 'lib', self.lib, '--follow')
+        cli('--hook')
+        cli('--hook')
+        groups = json.loads(settings.read_text())['hooks']['SessionStart']
+        self.assertEqual(len(groups), 2)
+        new = commit(self.tmp / 'lib', {'src/a.txt': 'newer'}, 'c4')
+        subprocess.run(['sh', '-c', groups[1]['hooks'][0]['command']], cwd='/', check=True,
+                       env={**os.environ, **GIT_ENV, 'CLAUDE_PROJECT_DIR': str(proj)})
+        self.assertEqual((proj / 'mirrors/lib/.mirror-commit').read_text().strip(), new)
+        cli('--no-hook')
+        self.assertEqual(json.loads(settings.read_text()), other)
+
     def test_gitignore_adds_only_missing_lines(self):
         (self.proj / '.gitignore').write_text('node_modules/\n/mirrors/*\n')
         self.run_cli('--list')

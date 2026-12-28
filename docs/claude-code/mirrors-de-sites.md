@@ -99,6 +99,7 @@ porque o site não diz quais mudaram, e compara cada uma com a anterior.
 | Atualizar e ver o que mudou | `/mirrors` | `...` |
 | Atualizar agora, mesmo conferido há menos de um dia | "atualize claude-code-docs agora" | `... --refresh claude-code-docs` |
 | Só saber se mudou, sem gravar | `/mirrors check` | `... --check` |
+| Atualizar sozinho quando uma sessão abre ([como funciona](./mirrors.md#atualizar-sem-precisar-lembrar)) | `/mirrors hook` | `... --hook` |
 | Saber quais textos seus citam páginas que mudaram | "quais docs citam páginas que mudaram em claude-code-docs?" | `... --stale claude-code-docs docs/` |
 | Tirar a cópia | `/mirrors remove claude-code-docs` | `... --remove claude-code-docs` |
 

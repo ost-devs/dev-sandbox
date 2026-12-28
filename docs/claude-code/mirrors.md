@@ -116,6 +116,7 @@ versão. Assim cada commit do projeto diz qual versão das fontes ele cita.
 |---|---|---|
 | Baixar tudo que está no `mirrors.json` (clonou o projeto em outra máquina) | `/mirrors` | `...` |
 | Saber o que está faltando ou velho | `/mirrors check` | `... --check` |
+| Atualizar sozinho quando uma sessão abre | `/mirrors hook` (desligar: "tire o hook da mirrors") | `... --hook` (desligar: `--no-hook`) |
 | Subir uma cópia fixa para a versão mais nova | `/mirrors pin rust-book` | `... --pin rust-book` |
 | Cópia que você pode editar (grifar, anotar no Obsidian) | "capture este artigo como testes, editável: <url>" | `... --add testes <url> --web --writable` |
 | Tirar uma cópia | `/mirrors remove rust-book` | `... --remove rust-book` |
@@ -125,6 +126,24 @@ Depois de fixar ou remover, faça commit do `mirrors.json`.
 O `check` também avisa quando uma cópia fixa não é o commit da versão que o
 seu `package.json` declara (o commit veio depois da publicação). Se você
 queria a versão publicada, ele mostra o comando para fixá-la.
+
+### Atualizar sem precisar lembrar
+
+`/mirrors hook` põe um hook no `.claude/settings.json` do projeto. Toda vez que
+uma sessão do Claude abre, ele atualiza os espelhos em segundo plano, sem
+atrasar a conversa:
+
+| Tipo de cópia | O que o hook faz |
+|---|---|
+| Site de documentação | Baixa de novo se a última conferência tem mais de 24 horas (o `max_age` da entrada) |
+| Repositório sempre atualizado (*follow*) | Pergunta ao servidor se há commit novo e só baixa se houver |
+| Fixa (*pin*) | Nada: a versão só muda quando você pede |
+| Artigo já capturado | Nada: só muda com `--refresh` |
+| Qualquer uma que falte (projeto recém-clonado) | Baixa |
+
+O hook não mostra erros (sem internet, por exemplo). Para conferir, use
+`/mirrors check`. Faça commit do `.claude/settings.json` para valer para quem
+clonar o projeto.
 
 ## Mais comandos
 

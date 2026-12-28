@@ -27,6 +27,8 @@ and record their commit in .mirror-commit. Run anywhere inside the repository:
                                              (overrides the entry's "max_age"; with --add, sets it)
   fetch_mirrors.py --stale name [folder]     markdown files citing pages of a "pages" or "web" mirror changed
                                              since the file's last commit (default folder: the repository)
+  fetch_mirrors.py --hook | --no-hook        add to (or take from) .claude/settings.json a SessionStart hook that
+                                             runs a plain fetch in the background when a session starts
 
 A target is a mirror (`zed`; a set = all its members) or one member of a set (`cm6/view`). A url with
 `{member}` makes a set; a url ending in llms.txt makes a "pages" mirror: the .md pages that index links,
@@ -380,6 +382,47 @@ def sync(data, names, check, refresh=False, max_age=None):
     return problems
 
 
+def hook_command():
+    """How the project's settings call this script: by project path when it lives there, else by home path."""
+    here = pathlib.Path(os.path.abspath(__file__))
+    for base, var in ((ROOT.resolve(), '$CLAUDE_PROJECT_DIR'), (pathlib.Path.home(), '$HOME')):
+        if here.is_relative_to(base):
+            here = f'{var}/{here.relative_to(base)}'
+            break
+    return f'cd "$CLAUDE_PROJECT_DIR" && python3 "{here}" >/dev/null 2>&1 || true'
+
+
+def set_hook(on):
+    path = ROOT / '.claude' / 'settings.json'
+    try:
+        settings = json.loads(path.read_text()) if path.exists() else {}
+    except ValueError as err:
+        sys.exit(f'{path}: not valid JSON ({err}); nothing changed')
+    groups = settings.setdefault('hooks', {}).setdefault('SessionStart', [])
+    ours = lambda h: 'fetch_mirrors.py' in h.get('command', '')
+    if on and any(ours(h) for g in groups for h in g.get('hooks', [])):
+        print('ok       the hook is already in .claude/settings.json')
+        return 0
+    if on:
+        groups.append({'matcher': 'startup', 'hooks': [
+            {'type': 'command', 'command': hook_command(), 'async': True, 'timeout': 600}]})
+    else:
+        for g in groups:
+            if any(ours(h) for h in g.get('hooks', [])):
+                g['hooks'] = [h for h in g['hooks'] if not ours(h)]
+        groups[:] = [g for g in groups if g.get('hooks')]
+        if not groups:
+            del settings['hooks']['SessionStart']
+        if not settings['hooks']:
+            del settings['hooks']
+        if not path.exists():
+            return 0
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + '\n')
+    print(f'{"added to" if on else "removed from"} .claude/settings.json: fetch when a session starts (commit it)')
+    return 0
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     act = p.add_mutually_exclusive_group()
@@ -392,6 +435,8 @@ def main():
     act.add_argument('--links', action='store_true', help='target: NAME of a web mirror')
     act.add_argument('--refresh', action='store_true', help='fetch web articles again too')
     act.add_argument('--read-only', action='store_true', help='TARGET ...: read-only copies again')
+    act.add_argument('--hook', action='store_true', help='fetch in the background at every session start')
+    act.add_argument('--no-hook', action='store_true', help='remove that hook')
     p.add_argument('--max-age', type=float, metavar='HOURS', help='pages mirrors: skip if checked this recently '
                    '(default: the entry\'s "max_age"; with --add, sets it, default 24)')
     p.add_argument('--writable', action='store_true', help='TARGET ...: editable copies; with --add: add it editable')
@@ -404,6 +449,8 @@ def main():
     p.add_argument('--license', nargs='+', default=[], metavar='ID', help='with --add: SPDX ids, e.g. MIT')
     p.add_argument('targets', nargs='*')
     a = p.parse_args()
+    if a.hook or a.no_hook:
+        return set_hook(a.hook)
     data = load()
 
     if a.list:
